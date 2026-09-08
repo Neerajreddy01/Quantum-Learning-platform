@@ -154,8 +154,8 @@ export default function CircuitLab({ experiment = null, initialExploring = false
       </div>
       {!challenge && !algorithm && <Link className="lab-lesson-link" href={guided ? `/learn/${guided.id}` : '/learn/superposition'}>{experiment ? 'Return to lesson' : 'Learn: Superposition'}</Link>}
     </header>
-    <div className="lab-simulator-row"><SimulatorSelector value={request.backend} onChange={backend => dispatch({ type: 'backend', backend })} /></div>
-    <SaveCircuit request={request} source={saved} blocked={shotsPending || pending !== null} />
+    <div className="lab-utility-row"><div className="lab-simulator-row"><SimulatorSelector value={request.backend} onChange={backend => dispatch({ type: 'backend', backend })} /></div>
+    <SaveCircuit request={request} source={saved} blocked={shotsPending || pending !== null} /></div>
     <nav className="lab-mobile-nav" aria-label="Workspace panels">
       {(['settings', 'circuit', 'results'] as const).map((panel) => <button key={panel} aria-pressed={mobilePanel === panel} data-active={mobilePanel === panel} onClick={() => { setMobilePanel(panel); if (panel !== 'circuit') setExploring(false); }}>{panel === 'settings' ? 'Gates & settings' : panel === 'circuit' ? 'Circuit' : 'Results'}</button>)}
     </nav>

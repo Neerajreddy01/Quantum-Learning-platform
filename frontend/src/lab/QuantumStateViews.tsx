@@ -23,8 +23,7 @@ export function StatevectorTable({ statevector, basis, label = 'Statevector ampl
       <thead><tr><th scope="col">Basis</th><th scope="col">Real</th><th scope="col">Imaginary</th></tr></thead>
       <tbody>{statevector.map((amplitude, index) => <tr key={index}>
         <th scope="row"><code>|{basis[index]}⟩</code></th>
-        <td title={String(amplitude.real)}>{formatNumber(amplitude.real)}</td>
-        <td title={String(amplitude.imag)}>{formatNumber(amplitude.imag)}</td>
+        {[amplitude.real, amplitude.imag].map((component, part) => <td key={part} title={String(component)}><span className="amplitude-component"><i aria-hidden="true" data-negative={component < 0} style={{ width: `${Math.min(1, Math.abs(component)) * 48}%`, left: `${component < 0 ? 50 - Math.min(1, Math.abs(component)) * 48 : 50}%` }} />{formatNumber(component)}</span></td>)}
       </tr>)}</tbody>
     </table>
   </div>;

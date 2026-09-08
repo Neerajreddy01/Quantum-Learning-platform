@@ -70,6 +70,9 @@ export function GateForm({ request, selected, tool, onSave, defaultAngle }: Gate
 export default function GatePanel(props: Props) {
   const { request, tool, selected, onTool, onQubits, onShots, onShotsPending, onDrag, angle, onAngle } = props;
   const [shots, setShots] = useState(String(request.shots));
+  const [search, setSearch] = useState('');
+  const query = search.trim().toLowerCase();
+  const visibleGates = gateTypes.filter(value => `${value} ${gateDefinitions[value].label} ${gateDefinitions[value].name} ${gateDefinitions[value].group}`.toLowerCase().includes(query));
   useEffect(() => { setShots(String(request.shots)); onShotsPending(false); }, [request.shots, onShotsPending]);
   const lastQubitUsed = request.gates.some((gate) => [...gate.targets, ...gate.controls].includes(request.numQubits - 1));
   const shotsValid = shots.trim() !== '' && Number.isInteger(Number(shots)) && Number(shots) >= 1 && Number(shots) <= 8192;
@@ -78,8 +81,10 @@ export default function GatePanel(props: Props) {
   return <>
     <section className="lab-section">
       <div className="lab-section-title"><h2>Gate library</h2><span>16 operations</span></div>
-      {gateGroups.map((group) => <details className="lab-gate-group" key={group} open><summary>{group}</summary><div className="lab-gate-palette">
-        {gateTypes.filter((value) => gateDefinitions[value].group === group).map((value) => <button key={value} aria-label={`Choose ${value.toUpperCase()} gate`} aria-pressed={!selected && tool === value} disabled={arity(value) > request.numQubits}
+      <label className="lab-gate-search"><span className="lab-sr-only">Search gates</span><input type="search" aria-label="Search gates" placeholder="Find a gate…" value={search} onChange={event => setSearch(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') setSearch(''); }} /></label>
+      {query && <p className="lab-search-summary" role="status">{visibleGates.length} matching {visibleGates.length === 1 ? 'gate' : 'gates'} <button onClick={() => setSearch('')}>Clear</button></p>}
+      <div className="lab-gate-groups">{gateGroups.filter(group => visibleGates.some(value => gateDefinitions[value].group === group)).map((group) => <details className="lab-gate-group" key={group} open><summary>{group}</summary><div className="lab-gate-palette">
+        {visibleGates.filter((value) => gateDefinitions[value].group === group).map((value) => <button key={value} data-gate-group={group} aria-label={`Choose ${value.toUpperCase()} gate`} aria-pressed={!selected && tool === value} disabled={arity(value) > request.numQubits}
           title={`${gateDefinitions[value].description}${arity(value) > request.numQubits ? ` Add qubits: needs ${arity(value)}.` : ''}`}
           draggable={arity(value) <= request.numQubits}
           onDragStart={(event) => {
@@ -89,7 +94,9 @@ export default function GatePanel(props: Props) {
           }} onDragEnd={() => onDrag(null)} onClick={() => onTool(value as Gate['type'])}>
           <strong>{gateDefinitions[value].label}</strong><span>{gateDefinitions[value].name}</span>
         </button>)}
-      </div></details>)}
+      </div></details>)}</div>
+      {!visibleGates.length && <p className="lab-muted">Try a symbol like H, a name like Hadamard, or a group like Rotation.</p>}
+      <div className="lab-tool-explanation"><strong>{gateDefinitions[selected?.type ?? tool].name}</strong><p>{gateDefinitions[selected?.type ?? tool].description}</p></div>
       <p className="lab-muted lab-palette-hint">Select a gate and tap a + cell, or drag it onto a wire.</p>
       {gateDefinitions[tool].parameterized && !selected && <AngleField value={angle} onChange={onAngle} />}
     </section>

@@ -25,8 +25,8 @@ React 19 + TypeScript + Vite; React lazy routes and a custom History API router.
 Cool editorial learning studio: charcoal typography, off-white canvas, pale blue-gray panels, deliberate lavender highlights, rounded surfaces, quiet borders. Original product copy, diagrams and layout; no invented people, statistics, pricing or provider capability.
 
 - QuantumForge Manus (`https://quantumforge-jcwv3y3c.manus.space/`): rendered homepage inspected with installed Playwright Chromium; screenshot `/tmp/qlp-reference.png`. Pill nav, outsized hierarchy, pale experimental panel and airy composition informed the direction. No proprietary assets or text copied. Initial web fetch failed; direct browser rendering succeeded.
-- Linear (`https://linear.app/`): public page text and navigation inspected. Initial screenshot captured an incomplete first render; it is not evidence of full motion or page design review.
-- IBM Quantum Composer (`https://quantum.cloud.ibm.com/composer`): public toolbars and panel boundaries rendered; initial editor visualization was still loading. No claim of full authenticated workflow inspection.
+- Linear (`https://linear.app/`): public homepage typography, navigation and embedded product composition inspected after loading in `/tmp/qlp-before-linear.png`; restrained hierarchy informed the workspace. No claim about exact fonts or animation behavior.
+- IBM Quantum Composer (`https://quantum.cloud.ibm.com/composer`): public editor, operation library, circuit grid, code, probabilities and Q-sphere rendered and inspected in `/tmp/qlp-before-composer.png`. Tool/action hierarchy and region separation informed the Lab. No authenticated workflow inspected.
 - Browser plugin discovery returned no connected browsers. Fallback browser CLI was absent. Existing repository Playwright/Chromium used for local and public browser review.
 
 ## Tokens
@@ -60,6 +60,7 @@ Typography: local Avenir Next/Avenir with system sans fallback, no external font
 - Production build and TypeScript passed after implementation.
 - Public/auth/shell browser run: 38 passed, one legacy selector failed because a decorative arrow was removed from the guest link’s accessible name. Selector updated to its semantic label; targeted rerun recorded below.
 - Preserved workflows exercised: signup/confirmation, invalid login, PKCE callback, restoration/logout, Bell save/reopen/simulate on both engines at 1440 and 390px, Code Mode, Undo/Redo, deletion confirmation, ownership isolation, late-response cancellation, save conflict, server-regraded progress, guest navigation, curriculum and guided Lab journey.
+- Targeted rerun: the corrected unconfigured-account guest test passed (1/1). Across the run and correction, all 39 selected scenarios passed.
 - Auth browser tests use the existing local Supabase service double with the real SDK. Quantum simulations are real Qiskit/PennyLane. No hosted-account write or paid AI call was performed.
 - Local real-API visual review: homepage/login/signup at 1440, 390 and 320px returned no document overflow and no page exceptions. Desktop homepage, full homepage, desktop login, mobile homepage/login/signup screenshots inspected. Refined the 320px hero line breaks after review.
 - Homepage trace verified initial `00=100%`, after H `00=01=50%`, and Bell `00=11=50%`; zero elsewhere. Bars follow `basisOrder` explicitly, avoiding JavaScript’s numeric-looking object-key ordering.
@@ -67,3 +68,14 @@ Typography: local Avenir Next/Avenir with system sans fallback, no external font
 - React quality review: independent canvas animation loop with cleanup, passive pointer listeners, no per-frame React state, lazy public route, existing cancellation-safe trace hook, no new packages.
 
 Further screenshot, test, changed-file and limitation records are added as each slice is verified.
+
+### Slice 2: Lab and state exploration
+
+- Search by gate symbol, name or family; result count and clear action; contextual gate description. All 16 operations, parameters and disabled-qubit requirements preserved.
+- Compact simulator/save utility row, pill workspace modes, refined grid/gates/connectors, contextual inspector, result tabs, loading/error/stale states, separate lavender exact probabilities and blue-gray sample bars.
+- Manual Play/Pause advances actual trace snapshots every 1.1 seconds, stops at the end or on manual scrubbing, and pauses when the document is hidden. No autoplay. Replay starts at the initial state. Existing stale/cancelled/error rules still hide invalid states.
+- Direct Bloch camera dragging with pointer capture and cancellation; sliders retained. Camera motion leaves backend vector/purity untouched. Signed component bars derive directly from real and imaginary amplitudes; raw numerical cells retain exact displayed values.
+- Mobile default circuit panel uses a horizontally scrollable gate strip, with full searchable groups/settings one tap away. No scroll capture. Code Mode retains a wide two-region layout.
+- `npm run build` passed. Browser suites `circuit-lab`, `state-explorer`, `code-mode`, `simulators`: **62 passed**. Includes all gate-code round trips, parameters, multi-qubit operations, keyboard/drag editing, Undo/Redo, preservation, invalidation, backend parity, bit order, outage paths, playback and camera invariance.
+- Local Bell UI review at 1440/390/320px: real run + playback reaches step 2, no document overflow, no page exceptions. Inspected `/tmp/qlp-lab-1440.png`, `/tmp/qlp-trace-1440.png`, `/tmp/qlp-code-1440.png`, and mobile strip captures. Mobile compact palette refined twice after rendered inspection.
+- Core contrast checks: ink on lavender **5.48:1**; accent text on canvas **6.37:1**; muted text on canvas **5.32:1**, on soft surface **4.94:1**. Focus uses the darker accent; actions use charcoal on lavender.

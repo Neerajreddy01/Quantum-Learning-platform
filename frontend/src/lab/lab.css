@@ -1,13 +1,14 @@
 body:has(.lab) { margin: 0; }
 .algorithm-lab-source { display: flex; flex-wrap: wrap; gap: 8px 20px; flex: 0 0 auto; }
 .algorithm-lab-source a { margin-left: auto; }
+.lab-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
 .lab {
   --lab-ink: #24364b;
   --lab-muted: #607186;
   --lab-line: #dce4ec;
-  --lab-blue: #245bc1;
-  --lab-teal: #245bc1;
+  --lab-blue: #6543b5;
+  --lab-teal: #556e8c;
   --lab-surface: #fff;
   --lab-soft: #f7f8fa;
   --circuit-row-height: 88px;

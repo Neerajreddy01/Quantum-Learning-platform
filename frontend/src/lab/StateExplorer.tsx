@@ -28,8 +28,24 @@ function explain(step: TraceStep, previous?: TraceStep) {
 
 export default function StateExplorer({ trace, blocked, pane, onPane, embedded = false }: { trace: Trace; blocked: boolean; pane: 'joint' | 'qubit'; onPane: (pane: 'joint' | 'qubit') => void; embedded?: boolean }) {
   const [view, setView] = useState<'probabilities' | 'statevector'>('probabilities');
+  const [playing, setPlaying] = useState(false);
   const timeline = useRef<HTMLDivElement | null>(null);
   const { snapshot, step, index, setIndex, loading, stale, error, cancelled } = trace;
+  const response = snapshot?.response;
+  const lastIndex = (response?.steps.length ?? 1) - 1;
+  const canPlay = !!step && !blocked && !loading && !stale && !error && !cancelled && lastIndex > 0;
+  useEffect(() => {
+    if (!canPlay || index >= lastIndex) { setPlaying(false); return; }
+    if (!playing) return;
+    const timer = window.setTimeout(() => setIndex(index + 1), 1100);
+    return () => window.clearTimeout(timer);
+  }, [canPlay, playing, index, lastIndex, response, setIndex]);
+  useEffect(() => {
+    const pauseHidden = () => { if (document.hidden) setPlaying(false); };
+    document.addEventListener('visibilitychange', pauseHidden);
+    return () => document.removeEventListener('visibilitychange', pauseHidden);
+  }, []);
+  function chooseStep(next: number) { setPlaying(false); setIndex(next); }
   useEffect(() => {
     const container = timeline.current;
     const marker = container?.querySelector<HTMLElement>('[aria-current="step"]');
@@ -50,12 +66,13 @@ export default function StateExplorer({ trace, blocked, pane, onPane, embedded =
     {step && snapshot && <>
       <p className="lab-result-backend" data-testid="trace-backend">Trace from {simulatorLabels[snapshot.response.backend]} · local CPU</p>
       <div className="trace-navigation">
-        <div className="lab-actions"><button onClick={() => setIndex(index - 1)} disabled={index === 0}>Previous step</button>
+        <div className="lab-actions"><button onClick={() => chooseStep(index - 1)} disabled={index === 0}>Previous step</button>
           <span role="status" className="trace-step-heading">Step {index} of {snapshot.response.steps.length - 1} · {stepName(step)}</span>
-          <button onClick={() => setIndex(index + 1)} disabled={index === snapshot.response.steps.length - 1}>Next step</button></div>
-        <label className="sr-trace-label">Trace step<input aria-label="Trace step" aria-valuetext={`Step ${index}: ${stepName(step)}`} type="range" min="0" max={snapshot.response.steps.length - 1} value={index} disabled={snapshot.response.steps.length === 1} onChange={(event) => setIndex(Number(event.target.value))} /></label>
+          <button className="trace-play" aria-label={playing ? 'Pause trace' : 'Play trace'} aria-pressed={playing} disabled={!canPlay} onClick={() => { if (index === lastIndex) setIndex(0); setPlaying(value => !value); }}><span aria-hidden="true">{playing ? 'Ⅱ' : '▶'}</span>{playing ? 'Pause' : 'Play'}</button>
+          <button onClick={() => chooseStep(index + 1)} disabled={index === snapshot.response.steps.length - 1}>Next step</button></div>
+        <label className="sr-trace-label">Trace step<input aria-label="Trace step" aria-valuetext={`Step ${index}: ${stepName(step)}`} type="range" min="0" max={snapshot.response.steps.length - 1} value={index} disabled={snapshot.response.steps.length === 1} onChange={(event) => chooseStep(Number(event.target.value))} /></label>
         <div className="trace-markers" aria-label="Trace timeline" ref={timeline}>
-          {snapshot.response.steps.map((item) => <button key={item.index} aria-label={`Trace step ${item.index}: ${stepName(item)}`} aria-current={index === item.index ? 'step' : undefined} onClick={() => setIndex(item.index)}><span>{item.index}</span>{stepName(item)}</button>)}
+          {snapshot.response.steps.map((item) => <button key={item.index} aria-label={`Trace step ${item.index}: ${stepName(item)}`} aria-current={index === item.index ? 'step' : undefined} onClick={() => chooseStep(item.index)}><span>{item.index}</span>{stepName(item)}</button>)}
         </div>
       </div>
       <p className="trace-explanation" data-testid="trace-explanation">{explain(step, snapshot.response.steps[index - 1])}</p>

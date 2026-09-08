@@ -269,6 +269,41 @@ test('three-qubit reduced states and mobile reduced-motion navigation remain acc
   await testInfo.attach('mobile-explorer.png', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
 });
 
+test('trace playback uses real snapshots, pauses on manual steps, and replays from the end', async ({ page }) => {
+  await bell(page); await explore(page);
+  await button(page, 'Play trace').click();
+  await expect(page.getByLabel('Trace step', { exact: true })).toHaveValue('2');
+  await expect(button(page, 'Play trace')).toBeVisible();
+  await probability(page, '00', 50); await probability(page, '11', 50);
+  await button(page, 'Play trace').click();
+  await expect(page.getByLabel('Trace step', { exact: true })).toHaveValue('0');
+  await button(page, 'Pause trace').click();
+  await button(page, 'Next step').click();
+  await expect(button(page, 'Play trace')).toBeVisible();
+  await probability(page, '00', 50); await probability(page, '01', 50);
+  const original = await page.getByTestId('bloch-values-q0').innerText();
+  const sphere = page.getByRole('img', { name: /Bloch sphere for q0/ });
+  const bounds = (await sphere.boundingBox())!;
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  await page.mouse.down(); await page.mouse.move(bounds.x + bounds.width / 2 + 50, bounds.y + bounds.height / 2 + 15, { steps: 5 }); await page.mouse.up();
+  expect(await page.getByTestId('bloch-values-q0').innerText()).toBe(original);
+  await page.locator('.bloch-controls summary').click();
+  await expect(page.getByLabel('Sphere azimuth')).not.toHaveValue('35');
+});
+
+test('gate search finds gate names and restores all operations without changing the circuit', async ({ page }) => {
+  await page.getByLabel('Search gates').fill('rotation');
+  await expect(button(page, 'Choose RX gate')).toBeVisible();
+  await expect(button(page, 'Choose RY gate')).toBeVisible();
+  await expect(button(page, 'Choose RZ gate')).toBeVisible();
+  await expect(button(page, 'Choose H gate')).toHaveCount(0);
+  await page.getByLabel('Search gates').fill('no such gate');
+  await expect(page.getByText(/Try a symbol like H/)).toBeVisible();
+  await button(page, 'Clear').click();
+  await expect(page.getByRole('button', { name: /^Choose .* gate$/ })).toHaveCount(16);
+  await expect(button(page, 'Undo')).toBeDisabled();
+});
+
 // Last: stop only this spec's owned backend to exercise a real proxy outage.
 test('real backend outage removes trace state and offers retry', async ({ page }) => {
   await bell(page); await explore(page);
