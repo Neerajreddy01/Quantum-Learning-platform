@@ -74,5 +74,5 @@ export function Upcoming({ kind }: { kind: 'algorithms' | 'challenges' }) {
   </main>;
 }
 export function NotFound() {
-  return <main className="q-page"><EmptyState icon="sphere" title="This page is outside our orbit." action={<ActionLink href="/">Back to dashboard</ActionLink>}>That route doesn’t exist. Your session progress and circuit drafts are still here.</EmptyState></main>;
+  return <main className="q-page"><EmptyState icon="sphere" title="This page is outside our orbit." action={<ActionLink href="/dashboard">Back to dashboard</ActionLink>}>That route doesn’t exist. Your session progress and circuit drafts are still here.</EmptyState></main>;
 }

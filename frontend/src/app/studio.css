@@ -1,0 +1,61 @@
+/* Shared studio presentation. Feature mechanics and workspace breakpoints stay in their modules. */
+body { margin: 0; background: var(--q-paper); }
+.q-app, .q-public { font-synthesis: none; text-rendering: optimizeLegibility; }
+.q-app :focus-visible, .q-public :focus-visible { outline: 3px solid var(--q-blue); outline-offset: 4px; }
+.q-app ::selection, .q-public ::selection { background: #dfd3fa; color: var(--q-ink); }
+.q-app .q-sidebar, .q-app .q-mobile-drawer { background: #eef0f4; color: var(--q-ink); border-right: 1px solid var(--q-line); }
+.q-app .q-brand, .q-app .q-brand-symbol { color: var(--q-ink); }
+.q-app .q-brand-symbol > span { color: var(--q-blue); }
+.q-app .q-brand-word small, .q-app .q-nav-caption, .q-app .q-local-label { color: var(--q-muted); }
+.q-app .q-navigation { gap: 5px; }
+.q-app .q-navigation a { color: #5d6674; border-radius: 12px; font-size: 13px; }
+.q-app .q-navigation a:hover, .q-app .q-collapse:hover { color: var(--q-ink); background: #e3e6ec; }
+.q-app .q-navigation a[aria-current="page"] { color: #382661; background: #e4dbf9; border-color: #dacff2; }
+.q-app .q-navigation a[aria-current="page"]::before { display: none; }
+.q-app .q-sidebar-note, .q-app .q-drawer-note { border-color: var(--q-line); }
+.q-app .q-sidebar-note p, .q-app .q-drawer-note, .q-app .q-collapse { color: var(--q-muted); }
+.q-app .q-note-symbol { color: var(--q-blue); }
+.q-app .q-drawer-heading button { border-color: var(--q-line); }
+.q-app .q-topbar { background: var(--q-paper); }
+.q-app .q-breadcrumb { font-size: 12px; }
+.q-app .account-link { color: var(--q-ink); text-decoration: none; padding: 9px 15px; border: 1px solid var(--q-line); border-radius: 100px; background: #fff; }
+.q-app .q-button, .q-public .q-button { border-radius: 100px; min-height: 46px; padding: 12px 20px; font-size: 13px; gap: 16px; }
+.q-app .q-button-secondary:hover, .q-public .q-button-secondary:hover { border-color: #b7a6d8; background: #f5f1fd; }
+.q-app .q-badge { border-radius: 100px; padding: 5px 10px; }
+.q-app .q-badge-blue { color: #6543a5; background: var(--q-lavender-soft); }
+.q-app .q-hero { background: var(--q-pale); border-color: var(--q-line); }
+.q-app .q-hero h1 em { font-family: inherit; font-style: normal; font-weight: 600; color: var(--q-blue); }
+.q-app .q-quantum-visual { background: #e5ddf6; color: var(--q-ink); }
+.q-app .q-quantum-visual::before { display: none; }
+.q-app .q-visual-label, .q-app .q-quantum-visual figcaption, .q-app .q-quantum-visual figcaption small { color: #554569; }
+.q-app .q-visual-controls button { color: #5c4b73; border-color: #c6b6df; border-radius: 8px; }
+.q-app .q-visual-controls button:hover { background: #d8cbef; }
+.q-app .q-visual-controls button[aria-pressed="true"] { color: #37234f; background: #f7f3ff; border-color: #ac95cf; }
+.q-app .q-h-gate { background: var(--q-lavender-soft); color: var(--q-blue); border-color: #ded2f6; border-radius: 16px; }
+.q-app .q-tool-card:hover { border-color: #c6b5e7; }
+.q-app .q-page { padding-top: 42px; padding-bottom: 38px; }
+.q-app .q-page-heading { margin-bottom: 38px; }
+.q-app .q-page-heading h1 { font-weight: 600; }
+.q-app .q-curriculum-banner { background: #e5ddf6; color: var(--q-ink); }
+.q-app .q-curriculum-banner p, .q-app .q-banner-fact span { color: #5e5272; }
+.q-app .q-curriculum-banner .q-badge { color: #5b3e8a; background: #f4effc; }
+.q-app .q-foundation-mark { color: #6f50a4; border-color: #cbbddf; }
+.q-app .q-foundation-mark > span { color: #947bb8; }
+.q-app .q-lesson-card[data-available="true"] { border-color: var(--q-line); box-shadow: var(--q-shadow); }
+.q-app .q-lesson-card { border-radius: 20px; }
+.q-app .q-lesson-index > div { color: var(--q-blue); background: var(--q-lavender-soft); }
+.q-app .q-segmented { border-radius: 100px; }
+.q-app .q-segmented button { border-radius: 100px; }
+.q-app .q-text-link { color: var(--q-blue); }
+.q-app .q-button:active, .q-public .q-button:active { transform: translateY(1px); }
+.q-app .q-button:disabled, .q-public .q-button:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+@media (max-width: 760px) {
+  .q-app .q-page { padding-top: 26px; }
+  .q-app .q-button { padding-inline: 17px; }
+  .q-app .q-topbar { gap: 10px; }
+  .q-app .q-session-label { display: none; }
+  .q-app .account-link { margin-left: auto; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .q-public *, .q-public *::before, .q-public *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

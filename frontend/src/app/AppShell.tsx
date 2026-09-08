@@ -6,7 +6,7 @@ import { TutorLauncher } from '../tutor/TutorProvider';
 import { useAuth } from '../auth/AuthProvider';
 
 const items: { href: string; label: string; icon: IconName; upcoming?: boolean }[] = [
-  { href: '/', label: 'Dashboard', icon: 'dashboard' },
+  { href: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
   { href: '/learn', label: 'Learn', icon: 'learn' },
   { href: '/lab', label: 'Circuit Lab', icon: 'lab' },
   { href: '/algorithms', label: 'Algorithms', icon: 'algorithms' },
@@ -21,7 +21,7 @@ function Navigation({ path, onNavigate }: { path: string; onNavigate?: () => voi
   </Link>)}</nav>;
 }
 function Brand() {
-  return <Link href="/" className="q-brand" aria-label="Quantum Learning dashboard"><span className="q-brand-symbol">q<span>·</span></span><span className="q-brand-word">quantum<small>LEARNING PLATFORM</small></span></Link>;
+  return <Link href="/" className="q-brand" aria-label="Quantum Learning home"><span className="q-brand-symbol">q<span>·</span></span><span className="q-brand-word">quantum<small>LEARNING PLATFORM</small></span></Link>;
 }
 function initialCollapsed() {
   try { return localStorage.getItem('qlp-navigation-collapsed') === 'true'; } catch { return false; }
@@ -66,13 +66,13 @@ export default function AppShell({ path, children }: { path: string; children: R
       <Brand /><p className="q-nav-caption">YOUR WORKSPACE</p><Navigation path={path} onNavigate={() => setExpanded(false)} />
       <div className="q-sidebar-bottom"><div className="q-sidebar-note"><span className="q-note-symbol">|ψ⟩</span><p>Small steps.<br />Extraordinary ideas.</p></div>
         <button className="q-collapse" onClick={toggleNavigation} aria-expanded={expanded || !compact} aria-label={expanded || !compact ? 'Collapse navigation' : 'Expand navigation'}><Icon name="panel" /><span className="q-nav-label">Collapse sidebar</span></button>
-        <span className="q-local-label">SIH 2026 · LOCAL PREBUILD</span>
+        <span className="q-local-label">QUANTUM LEARNING · SIH 2026</span>
       </div>
     </aside>
     <div className="q-app-body">
       <header className="q-topbar"><button className="q-menu q-icon-button" ref={menuButton} aria-label="Open navigation" aria-haspopup="dialog" onClick={() => drawer.current?.showModal()}><Icon name="menu" /></button>
         <div className="q-breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong>{title}</strong></div>
-        <span className="q-session-label"><span /> This tab’s session</span>
+        <span className="q-session-label"><span /> {auth.session ? 'Personal workspace' : 'Guest workspace'}</span>
         <Link className="account-link" href={auth.session ? '/account' : '/login'}>{auth.session ? 'Account' : 'Log in'}</Link>
         {focused && <span className="q-focus-label">Focus workspace</span>}
         {focused && !path.startsWith('/challenges/') && <TutorLauncher />}
@@ -88,7 +88,7 @@ export default function AppShell({ path, children }: { path: string; children: R
     }}>
       <div className="q-drawer-inner"><div className="q-drawer-heading"><Brand /><button className="q-icon-button" aria-label="Close navigation" onClick={() => drawer.current?.close()}><Icon name="close" /></button></div>
         <p className="q-nav-caption">YOUR WORKSPACE</p><Navigation path={path} onNavigate={() => drawer.current?.close()} />
-        <p className="q-drawer-note">Learn, build, and observe.<br />Progress stays in this tab’s session.</p>
+        <p className="q-drawer-note">Learn, build, and observe.<br />{auth.session ? 'Save your learning record in Account.' : 'Your guest progress stays in this tab.'}</p>
       </div>
     </dialog>
   </div>;

@@ -215,5 +215,5 @@ test('challenge progress is explicitly imported, server regraded, deduplicated a
 test('unconfigured account mode leaves guests usable with honest setup message', async ({page}) => {
   await page.route('**/api/account/config',route => route.fulfill({json:{configured:false,storageConfigured:false,url:null,publishableKey:null}}));
   await page.goto('/signup'); await expect(page.getByRole('status')).toContainText('not configured'); await expect(button(page,'Sign up')).toBeDisabled();
-  await page.getByRole('link',{name:'Continue as guest →'}).click(); await expect(button(page,'Run Simulation')).toBeEnabled();
+  await page.getByRole('link',{name:'Continue as guest',exact:true}).click(); await expect(button(page,'Run Simulation')).toBeEnabled();
 });

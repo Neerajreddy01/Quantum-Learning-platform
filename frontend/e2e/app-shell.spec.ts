@@ -42,7 +42,7 @@ async function noOverflow(page: Page) {
 
 test('dashboard and curriculum use real availability and do not create lesson activity', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/');
+  await page.goto('/dashboard');
   await expect(page.getByRole('link', { name: 'Start your quantum journey' })).toBeVisible();
   await expect(page.getByRole('progressbar')).toHaveAttribute('value', '0');
   expect(await page.evaluate(() => sessionStorage.getItem('qlp-superposition-v1'))).toBeNull();
@@ -67,7 +67,7 @@ test('dashboard and curriculum use real availability and do not create lesson ac
 });
 
 for (const [route, heading, active] of [
-  ['/', /Quantum makes sense/, 'Dashboard'], ['/dashboard', /Quantum makes sense/, 'Dashboard'],
+  ['/dashboard', /Quantum makes sense/, 'Dashboard'],
   ['/learn/', /Big ideas/, 'Learn'], ['/learn/superposition', /Superposition and/, 'Learn'],
   ['/lab', /^Circuit Lab$/, 'Circuit Lab'], ['/lab/states', /^Circuit Lab$/, 'Circuit Lab'],
   ['/algorithms', /Algorithms, built/, 'Algorithms'], ['/challenges', /Put your intuition/, 'Challenges'],
@@ -85,7 +85,7 @@ for (const [route, heading, active] of [
 
 for (const width of [320, 390, 768]) test(`navigation and layout remain accessible at ${width}px`, async ({ page }, info) => {
   await page.setViewportSize({ width, height: 844 }); await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/dashboard');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   if (width <= 760) {
     await button(page, 'Open navigation').click();
@@ -110,7 +110,7 @@ for (const width of [320, 390, 768]) test(`navigation and layout remain accessib
 });
 
 test('collapse preference survives reload and focused workspace expansion does not squeeze the canvas', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/dashboard');
   await button(page, 'Collapse navigation').click();
   await page.reload();
   await expect(button(page, 'Expand navigation')).toBeVisible();
@@ -161,7 +161,7 @@ test('guided exercise drafts are isolated from free exploration and both can be 
 for (const mobile of [false, true]) test(`real ${mobile ? 'mobile' : 'desktop'} Dashboard → Learn → Lesson → Lab → State Explorer → lesson journey`, async ({ page }, info) => {
   if (mobile) { await page.setViewportSize({ width: 390, height: 844 }); await page.emulateMedia({ reducedMotion: 'reduce' }); }
   const errors: string[] = []; page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/'); await nav(page, 'Learn');
+  await page.goto('/dashboard'); await nav(page, 'Learn');
   await page.getByRole('article').filter({ hasText: 'Superposition & the Hadamard gate' }).getByRole('link', { name: 'Start lesson', exact: true }).click();
   await section(page, 8).click(); await expect(page.getByRole('progressbar')).toHaveAttribute('value', '0');
   await section(page, 4).click();
@@ -207,7 +207,7 @@ test('blocked storage retains lesson and circuit during client navigation', asyn
     Storage.prototype.getItem = () => { throw new DOMException('Blocked', 'SecurityError'); };
     Storage.prototype.setItem = () => { throw new DOMException('Blocked', 'SecurityError'); };
   });
-  await page.goto('/'); await nav(page, 'Learn');
+  await page.goto('/dashboard'); await nav(page, 'Learn');
   await page.getByRole('article').filter({ hasText: 'Superposition & the Hadamard gate' }).getByRole('link', { name: 'Start lesson', exact: true }).click();
   await button(page, 'Mark as read').click();
   await nav(page, 'Circuit Lab'); await button(page, 'Place gate on q0 at step 1').click();

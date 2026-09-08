@@ -139,7 +139,7 @@ async function journey(page: Page, id: FoundationId, mobile: boolean, info: Test
   const errors: string[] = []; page.on('pageerror', (error) => errors.push(error.message));
   if (mobile) { await page.setViewportSize({ width: 390, height: 844 }); await page.emulateMedia({ reducedMotion: 'reduce' }); }
   const lesson = foundations[id];
-  await page.goto('/'); await nav(page, 'Learn');
+  await page.goto('/dashboard'); await nav(page, 'Learn');
   await page.getByRole('article').filter({ has: page.getByRole('heading', { name: lesson.title, exact: true }) }).getByRole('link', { name: 'Start lesson', exact: true }).click();
   const experiments: unknown[] = [];
   for (const [i, content] of lesson.sections.entries()) {
@@ -324,7 +324,7 @@ test('malformed stored state and cross-lesson copied evidence are rejected witho
 
 test('new lesson progress and draft survive client navigation when storage is blocked', async ({ page }) => {
   await page.addInitScript(() => { Storage.prototype.getItem = () => { throw new DOMException('Blocked', 'SecurityError'); }; Storage.prototype.setItem = () => { throw new DOMException('Blocked', 'SecurityError'); }; });
-  await page.goto('/'); await page.getByRole('link', { name: 'Start your quantum journey' }).click();
+  await page.goto('/dashboard'); await page.getByRole('link', { name: 'Start your quantum journey' }).click();
   await page.getByRole('radio', { name: 'The door is closed.', exact: true }).check(); await button(page, 'Check my answer').click();
   await section(page, 3).click(); await page.getByRole('link', { name: 'Open Lab: Prepare one with X →' }).click(); await place(page, { type: 'x', target: 0 }, 1);
   await nav(page, 'Dashboard'); await expect(page.getByRole('progressbar')).toHaveAttribute('value', '1');
