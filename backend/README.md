@@ -5,10 +5,11 @@ Includes API liveness, configuration, CORS, documentation, and a real local
 Qiskit Aer simulator (default) and independent PennyLane `default.qubit` simulator
 for 1–3 qubits with 16 native gates, parameterized rotations,
 and a bounded OpenQASM 3 subset parser. See [the code/engine contract](../docs/CIRCUIT_CODE.md).
-An optional contextual AI Tutor uses server-side OpenAI Responses and verified
-Qiskit traces; it is disabled until configured. Eight circuit challenges use
-server-side grading. There is no database, authentication, or server-side
-learner-progress storage. The bounded
+An optional contextual AI Tutor uses a server-side Gemini free-tier adapter and
+verified Qiskit traces; it remains disabled until explicitly configured. Eight
+circuit challenges use server-side grading. Optional Supabase Auth/PostgreSQL
+adds owner-isolated saved circuits and explicit learning-record persistence;
+guest exploration needs no account. See [authentication and setup](../docs/AUTH_PERSISTENCE.md). The bounded
 Algorithm Explorer now provides real Deutsch–Jozsa and Grover circuits through
 `GET /api/algorithms`, `POST /api/algorithms/build`, and `POST /api/algorithms/run`.
 See [supported variants, contracts, and verification](../docs/ALGORITHM_EXPLORER.md).
@@ -312,7 +313,22 @@ server bound to loopback; this unauthenticated milestone is not public-facing. K
 commit, push, or deploy it as part of this setup task.
 ## AI Tutor v1
 
-The optional `POST /api/ai/tutor` integration uses the official OpenAI Responses
-SDK. It defaults to disabled and requires a server-side key, explicit model and
-`QLP_AI_ENABLED=true`. No live request is needed for tests. See
+The optional `POST /api/ai/tutor` integration reuses the existing provider interface
+with a Gemini REST adapter. It defaults to disabled and requires `AI_PROVIDER`,
+`AI_MODEL`, `AI_API_KEY`, `AI_FREE_TIER_CONFIRMED=true` (billing disabled in Google),
+and `QLP_AI_ENABLED=true`. Paid-provider selection cannot enable live requests.
+No live request is needed for tests. See
 [AI Tutor setup, architecture and limits](../docs/AI_TUTOR.md) before enabling usage.
+
+## Accounts and personal persistence
+
+Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and server-only
+`SUPABASE_SECRET_KEY` in the ignored backend environment. Apply the reviewed SQL
+in `supabase/migrations/202609090001_account_workspaces.sql` to your intended
+Supabase project; no remote migration is run automatically. The frontend obtains
+only public auth configuration from `/api/account/config`. Server requests verify
+the bearer token with Supabase Auth before reading or writing personal data.
+The existing simulation/grading contracts and dependencies are unchanged.
+
+See [AUTH_PERSISTENCE](../docs/AUTH_PERSISTENCE.md) for the endpoint table, RLS
+policy, limits, setup checklist, tests and hosted-verification limitations.

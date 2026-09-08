@@ -4,6 +4,7 @@ import { Link } from './navigation';
 import { ActionLink, Badge, EmptyState, Icon, PageHeading } from './ui';
 import QuantumVisual from './QuantumVisual';
 import ChallengeProgressSummary from '../challenges/ChallengeProgressSummary';
+import AccountProgressPanel from '../auth/AccountProgressPanel';
 
 function ProgressOverview() {
   const lessons = useCurriculumProgress();
@@ -55,7 +56,8 @@ export function Curriculum() {
 }
 export function Progress() {
   const lessons = useCurriculumProgress();
-  return <main className="q-page"><PageHeading eyebrow="YOUR LEARNING RECORD" title="Every observation counts.">Your activity in this tab’s session. Progress is not saved to an account or synchronized across devices.</PageHeading>
+  return <main className="q-page"><PageHeading eyebrow="YOUR LEARNING RECORD" title="Every observation counts.">Your activity in this tab’s session. You can explicitly add completed lessons and verified challenge snapshots to your account below.</PageHeading>
+    <AccountProgressPanel />
     <div className="q-progress-page-grid"><ProgressOverview /><div className="q-record-stack">{lessons.map((lesson) => <section className="q-record-card" key={lesson.id} aria-label={`${lesson.title} progress`}><div className="q-section-heading"><h2>{lesson.title}</h2><Badge tone={lesson.complete ? 'success' : 'neutral'}>{lesson.status}</Badge></div>
       {!lesson.started && <p className="q-muted">No lesson activity yet. Opening a section records a visit; completing its activity earns credit.</p>}
       <p>{lesson.experiments} of {lesson.experimentCount} experiments collected · {lesson.completed} of {lesson.sections.length} sections completed</p>

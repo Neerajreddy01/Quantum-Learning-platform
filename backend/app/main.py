@@ -11,9 +11,11 @@ from app.core.cors import ApiCORSMiddleware
 from app.core.tutor_config import TutorSettings
 from app.services.tutor import TutorService
 from app.services.variational_jobs import VariationalJobs
+from app.core.account_config import AccountSettings
+from app.services.accounts import Accounts
 
 
-def create_app(settings: Settings | None = None, *, tutor_settings: TutorSettings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, *, tutor_settings: TutorSettings | None = None, account_settings: AccountSettings | None = None) -> FastAPI:
     settings = settings if settings is not None else Settings()
     jobs = VariationalJobs()
 
@@ -32,6 +34,7 @@ def create_app(settings: Settings | None = None, *, tutor_settings: TutorSetting
     )
     app.state.variational_jobs = jobs
     app.state.settings = settings
+    app.state.accounts = Accounts(account_settings if account_settings is not None else AccountSettings())
     app.state.tutor_service = TutorService(tutor_settings if tutor_settings is not None else TutorSettings())
 
     if settings.cors_origins:

@@ -1,14 +1,17 @@
 # AI Tutor v1
 
-Implemented on `prebuild/ai-tutor` from curriculum checkpoint `9b12c6c`.
-No commit, push, publication or deployment is part of this implementation.
+Originally implemented on `prebuild/ai-tutor` from curriculum checkpoint `9b12c6c`.
+The authentication milestone adds a disabled-by-default **Gemini free-tier**
+adapter without changing the existing grounding, proposal or grading boundaries.
+See [current setup and verification](AUTH_PERSISTENCE.md). Historical v1 test
+counts below describe that earlier checkpoint, not the latest total.
 
 ## What is real, and what is not yet verified
 
 - Circuit grounding and proposal previews use **real Qiskit** through the existing `trace_circuit` service. They include ideal statevectors, probabilities and reduced states. No sampled measurement counts are generated or inferred for the tutor.
-- The application uses the **official OpenAI Python SDK**, `AsyncOpenAI.responses.parse`, with Structured Outputs. There is no model double, offline answer bank or fallback chatbot in application code.
+- The application now selects a **Gemini REST adapter**, constrained to the reviewed `gemini-2.5-flash-lite` model and a confirmed billing-disabled project. The original OpenAI adapter and SDK regression tests remain, but selecting `openai` cannot enable a paid request. There is no model double, offline answer bank or fallback chatbot in application code.
 - Automated tests use deterministic provider doubles. One group exercises the actual SDK's HTTP serialization and output parser with a local HTTP transport; browser tests call actual FastAPI and Qiskit through an explicitly separate test-only entrypoint. These tests do **not** establish live model quality or account access.
-- **Live provider verification is pending.** No credential was present in the process or usual local environment files during the initial inspection. No model/credential/paid-usage confirmation was received and no paid request was made.
+- **Live Gemini verification is pending.** No key has been configured or live request made in this milestone. Transport tests are not evidence of live explanation quality.
 
 ## Architecture and source boundaries
 
@@ -19,10 +22,10 @@ No commit, push, publication or deployment is part of this implementation.
 3. `services/tutor.py` applies admission limits, owns the end-to-end timeout, calls grounding and the provider, and independently validates and traces any proposed replacement.
 4. `services/tutor_context.py` calls the existing Qiskit state-trace service in a worker thread. It never accepts client probabilities, amplitudes, Bloch vectors, snippets, provider names, model names or tools.
 5. `services/tutor_lessons.py` contains a deliberately small approved subset of the four lessons. Titles/objectives and explanation excerpts are reviewed against the checkpoint; quiz answer keys, grades and experiment evidence are excluded. Maintain these excerpts alongside curriculum edits.
-6. `services/tutor_provider.py` owns the educational/system instruction and makes one bounded OpenAI Responses request. It supplies no tools, disables automatic retries and sets `store=False`. Its origin is explicitly fixed to OpenAI, preventing `OPENAI_BASE_URL` from redirecting the API key. Only the implemented provider name `openai` is currently accepted.
+6. `services/tutor_provider.py` retains the provider protocol and educational instruction. `services/gemini_provider.py` supplies a small factory and one bounded REST request to a fixed Google origin. It uses the existing `TutorAnswer` JSON schema, checks a complete STOP candidate, bounds the response to 128 KiB, and validates output again. It supplies no tools, search or retries. The key is a private header, never a query parameter. Unsupported/paid provider selection stays disabled.
 7. The frontend `TutorProvider` connects the shell to the canonical Lab request and selected current trace step. `TutorPanel` owns temporary conversation state, request cancellation and explicit proposal confirmation. `api/tutorClient.ts` validates response shape, request identity, probability/amplitude consistency and proposal constraints before rendering.
 
-Trusted educational rules are supplied as `instructions`. Server-derived facts use a separate developer message. Questions and all claimed conversation roles are encoded as **untrusted data inside one user message**, so a forged assistant-history item cannot become a trusted system/developer instruction. Client gate IDs are omitted from model context. There is no repository retrieval, arbitrary URL fetch, code execution, circuit mutation tool, grading tool or evidence-writing capability.
+Trusted educational rules and server-derived facts occupy separate parts of Gemini's `systemInstruction`. Questions and all claimed conversation roles are encoded as **untrusted data inside one user message**, so a forged assistant-history item cannot become a trusted system instruction. Client gate IDs are omitted from model context. There is no repository retrieval, arbitrary URL fetch, code execution, circuit mutation tool, grading tool or evidence-writing capability.
 
 ## Contract
 
@@ -67,22 +70,23 @@ Copy the safe template `backend/.env.example` to an ignored local `backend/.env`
 
 | Setting | Default / bound |
 | --- | --- |
-| `OPENAI_API_KEY` | Missing; server only, represented with `SecretStr` |
+| `AI_API_KEY` | Missing; server only, represented with `SecretStr` |
 | `QLP_AI_ENABLED` | `false`; explicit operator opt-in required |
-| `QLP_AI_PROVIDER` | `openai`; unsupported names fail configuration |
-| `QLP_AI_MODEL` | Empty; explicitly choose a model your API project can access that supports Responses and Structured Outputs |
+| `AI_PROVIDER` | `gemini`; `disabled`/legacy `openai` cannot run paid requests |
+| `AI_MODEL` | Empty in settings, safe template selects `gemini-2.5-flash-lite`; live adapter rejects other models |
+| `AI_FREE_TIER_CONFIRMED` | `false`; confirm the Google project has billing disabled before opting in |
 | `QLP_AI_MAX_OUTPUT_TOKENS` | 1600; configurable 256–4096 |
 | `QLP_AI_TIMEOUT_SECONDS` | 30; configurable 1–45 seconds, including grounding and output validation |
 | `QLP_AI_MAX_CONCURRENCY` | 2; configurable 1–8 active requests per process; excess requests are rejected, not queued |
 | `QLP_AI_REQUESTS_PER_MINUTE` | 20; configurable 1–120, rolling global per-process limit |
 
-No application model name is inferred from the coding agent. The SDK version is pinned to `openai==3.8.0`; its additional runtime dependencies are pinned in `backend/requirements.txt`. The SDK's `httpx2`, `httpcore2` and `truststore` transport dependencies previously existed in the test snapshot and now belong to the runtime snapshot. There are no new frontend dependencies.
+No application model name is inferred from the coding agent. Gemini reuses the already-pinned `httpx2==2.12.0`; no Python dependency changed. The legacy OpenAI SDK remains pinned and offline-tested. `QLP_AI_PROVIDER`/`QLP_AI_MODEL` aliases remain compatible; use the new `AI_*` names for configuration. Do not reuse an OpenAI key as a Gemini key.
 
 The HTTP request is capped at 64 KiB with a 5-second body-read deadline. Questions and individual history items are limited to 2000 characters; history is capped at 8 items / 8000 total characters. The frontend sends at most the last two successful exchanges for the exact current lesson/circuit/step. It displays at most 12 turns. Output strings are bounded independently of token limits.
 
-The Vite proxy gives only `/api/ai` a 60-second deadline; existing simulation/trace deadlines remain 15 seconds. The frontend tutor deadline is 55 seconds. No automatic retry occurs anywhere in the tutor path. An explicit Retry makes another potentially billable request. Cancellation stops accepting late answers and attempts to cancel server/provider work, but already-started provider computation may still be billed. Local Qiskit worker computation cannot be forcibly interrupted, and is bounded by the existing 3-qubit / 256-gate contract.
+The Vite proxy gives `/api/ai` a 60-second deadline; existing simulation/trace deadlines remain 15 seconds. The frontend tutor deadline is 55 seconds. No automatic retry occurs anywhere in the tutor path. An explicit Retry consumes another free-tier request. Cancellation stops accepting late answers and attempts to cancel server/provider work, but cannot reclaim consumed quota. Local Qiskit worker computation cannot be forcibly interrupted, and is bounded by the existing 3-qubit / 256-gate contract.
 
-`store=False` disables Responses application storage; it is **not** a promise of zero provider retention. Apply your project's data controls and privacy policy before collecting real learner data. The key and configuration are never put into the prompt, product response or application log.
+Gemini's free tier may use submitted content to improve Google's products; it is **not** zero-retention private chat. Apply an age-appropriate privacy policy before enabling real learner usage. Account profile, email, saved-record IDs and progress tables are never added to prompts. The selected circuit and recent context are sent only on an explicit Tutor request. The API cannot infer the billing tier from a key: operators must keep billing disabled in Google. No paid fallback is implemented.
 
 ## Errors
 
@@ -107,7 +111,7 @@ Open **AI Tutor** from the shell while in any of the four lessons, Circuit Lab o
 
 The tutor offers contextual starting questions, recent chat, optional deeper explanation, distinct Qiskit facts, loading/cancel/retry/errors and clear. Text is rendered with React text nodes and `white-space: pre-wrap`; no HTML, markdown injection, active generated links or scripts are rendered.
 
-Changing the current lesson/circuit/step cancels an in-flight answer. Older messages retain their context label but are excluded from new-context history; old proposals cannot be applied to a different circuit/step. No tab memory or account history is sent to OpenAI. Chat is held in memory, is not persisted, and is discarded on reload, clear or leaving learning workspaces.
+Changing the current lesson/circuit/step cancels an in-flight answer. Older messages retain their context label but are excluded from new-context history; old proposals cannot be applied to a different circuit/step. No unrelated tab memory or account history is sent to the provider. Chat is held in memory, is not persisted, and is discarded on reload, clear or leaving learning workspaces.
 
 A proposal first appears with **Preview circuit**. Expanding it shows the complete gate order, qubit count, fresh Qiskit facts and replacement warning. **Confirm replacement** is the only path to `useCircuitEditor`'s canonical `replace` action; it remains undoable. Suggestions in lessons are informational; apply them by requesting a proposal in the relevant Lab workspace. The tutor never calls simulation-run/evidence-collection/grading actions or marks a reading complete. Existing deterministic progress and grading remain authoritative.
 
@@ -146,9 +150,9 @@ Desktop, proposal and mobile screenshots and real H context JSON are written to 
 
 ### Pending bounded live acceptance check
 
-Only after the user confirms credential reuse/new setup, API model, and paid request/token or spending limits:
+Only after the operator configures a dedicated billing-disabled Google project, the reviewed free-tier model and an explicitly bounded free-tier check:
 
-1. Enable the chosen backend settings; use a dedicated project with a budget/usage control.
+1. Enable the documented backend settings; verify the project is on the Free Tier in AI Studio. Do not attach billing.
 2. Make one H(q0) request with the exact question **“Why does H give 50% and 50%?”**, selected step 1, no history. Verified state: amplitudes approximately `[0.70710678, 0.70710678]`, probabilities `{0: 0.5, 1: 0.5}`, reduced Bloch `(1, 0, 0)`, no sampled counts.
 3. Record the exact model, configured token cap, question, actual backend context, actual response and observed usage. Check that it distinguishes amplitudes from probabilities, explains H's fixed transformation, and does not claim sampled counts.
 4. If separately authorized, ask **“Why are the Bell state's Bloch vectors at the center?”** for H(q0) then CX(q0→q1), step 2. Check joint purity versus local maximal mixing and the limitation of correlation alone.
@@ -156,8 +160,9 @@ Only after the user confirms credential reuse/new setup, API model, and paid req
 
 No live response or agreement assessment has been recorded yet.
 
-Official implementation reference: [OpenAI Structured Outputs with Responses and
-Python `responses.parse`](https://developers.openai.com/api/docs/guides/structured-outputs).
+Official implementation references: [Gemini generateContent](https://ai.google.dev/api/generate-content),
+[pricing](https://ai.google.dev/gemini-api/docs/pricing) and
+[billing tiers](https://ai.google.dev/gemini-api/docs/billing).
 
 ## Changed-file inventory
 
@@ -203,6 +208,6 @@ state, cancellation and stable Lab-context integration.
 
 ## Before public deployment
 
-This is a production-minded local v1, **not production-grade public security**. Required next work includes authenticated users, shared per-user quotas and spend budgets, distributed admission/rate limits, trusted reverse-proxy configuration, ingress body/time/connection limits, abuse prevention, privacy/retention policy (including age-appropriate handling), secret management/rotation, redacted operational monitoring and alerts, model-quality and prompt-injection evaluations, and incident handling. The current global process limiter resets on restart, multiplies across workers and can be exhausted by any caller; it is a local guardrail, not public abuse protection. CORS is not authentication. Do not expose this unauthenticated paid endpoint publicly.
+This is production-minded preparation, **not a public-security certification**. Supabase now protects personal saved data, but Tutor itself remains public and disabled by default. Shared per-user quotas, distributed admission/rate limits, trusted reverse-proxy configuration, ingress limits, abuse prevention, age-appropriate privacy policy, secret rotation, redacted monitoring, live model-quality evaluations and incident handling remain operational prerequisites. The global process limiter resets on restart, multiplies across workers and can be exhausted by any caller. CORS is not authentication. Do not enable Tutor publicly without these controls and a confirmed billing-disabled project.
 
 This milestone intentionally has no streaming, durable history, account integration, quiz grading by AI, arbitrary code sandbox, general provider proxy or deployment automation.

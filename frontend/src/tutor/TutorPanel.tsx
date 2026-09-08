@@ -136,7 +136,7 @@ export default function TutorPanel({ context, open, onClose }: { context: TutorC
       }} aria-describedby="tutor-privacy" />
       <div className="tutor-compose-actions"><button type="button" className="tutor-clear" disabled={!turns.length && !draft} onClick={() => { cancel('Conversation cleared.'); setTurns([]); setDraft(''); setRetry(null); setError(null); setPreview(null); input.current?.focus(); }}>Clear conversation</button><span>{draft.length}/2000</span>
         {loading ? <button type="button" className="q-button q-button-secondary" onClick={() => cancel()}>Cancel request</button> : <button className="q-button q-button-primary" type="submit" disabled={!draft.trim()}>Send <span aria-hidden="true">↑</span></button>}
-      </div><p id="tutor-privacy">Temporary conversation · no saved history. Last 12 turns shown; up to 2 recent exchanges for this context go to OpenAI when enabled. Don’t include private information.</p>
+      </div><p id="tutor-privacy">Temporary conversation · no saved history. Last 12 turns shown; up to 2 recent exchanges and this circuit’s context go to Gemini when enabled. Free-tier content may be used to improve Google’s products. Don’t include private information.</p>
     </form>
   </dialog>;
 }

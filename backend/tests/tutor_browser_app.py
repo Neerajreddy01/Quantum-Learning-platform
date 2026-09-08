@@ -27,7 +27,7 @@ class BrowserProviderDouble:
 
 
 def create_test_app():
-    config = TutorSettings(_env_file=None, enabled=True, model="browser-test-double", OPENAI_API_KEY="not-a-real-credential", requests_per_minute=120)
+    config = TutorSettings(_env_file=None, enabled=True, model="browser-test-double", OPENAI_API_KEY="not-a-real-credential", AI_FREE_TIER_CONFIRMED=True, requests_per_minute=120)
     app = create_app(Settings(_env_file=None, cors_origins=[]), tutor_settings=config)
     app.state.tutor_service.provider = BrowserProviderDouble()
     return app

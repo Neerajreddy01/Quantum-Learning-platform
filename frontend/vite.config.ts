@@ -20,6 +20,7 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       strictPort: true,
       proxy: {
+        '/api/account': { target: url.origin, changeOrigin: true, timeout: 30_000, proxyTimeout: 30_000 },
         '/api/ai': {
           target: url.origin,
           changeOrigin: true,

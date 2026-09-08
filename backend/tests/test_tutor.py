@@ -35,7 +35,7 @@ def answer(**updates):
 
 
 def settings(**updates):
-    return TutorSettings(_env_file=None, enabled=True, model="offline-test-model", OPENAI_API_KEY="test-credential-not-real", **updates)
+    return TutorSettings(_env_file=None, enabled=True, model="offline-test-model", OPENAI_API_KEY="test-credential-not-real", AI_FREE_TIER_CONFIRMED=True, **updates)
 
 
 class Double:

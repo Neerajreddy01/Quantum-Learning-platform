@@ -9,15 +9,19 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
+    "test:database": "node --test tests/database.test.mjs",
     "build": "npm run typecheck && vite build",
     "test:e2e": "PLAYWRIGHT_BROWSERS_PATH=0 playwright test",
     "browser:install": "PLAYWRIGHT_BROWSERS_PATH=0 playwright install chromium"
   },
   "dependencies": {
+    "@supabase/auth-js": "2.116.0",
+    "@supabase/supabase-js": "^2.116.0",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.5.8",
     "@playwright/test": "1.63.0",
     "@types/node": "25.9.5",
     "@types/react": "19.2.18",

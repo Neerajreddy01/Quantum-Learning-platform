@@ -10,6 +10,9 @@ import { variationalWorkspace } from './variational/workspace';
 import { ActionLink } from './app/ui';
 
 const CircuitLab = lazy(() => import('./lab/CircuitLab'));
+const AuthPage = lazy(() => import('./auth/AuthPages'));
+const AccountPage = lazy(() => import('./auth/AccountPage'));
+const SavedLab = lazy(() => import('./auth/SavedLab'));
 const Challenges = lazy(() => import('./challenges/Challenges'));
 const Algorithms = lazy(() => import('./algorithms/Algorithms'));
 const SuperpositionLesson = lazy(() => import('./lesson/SuperpositionLesson'));
@@ -36,11 +39,15 @@ export default function App() {
   const algorithm = (path === '/lab' || path === '/lab/states') ? algorithmWorkspace(url.search) ?? variationalWorkspace(url.search) : null;
   const lessonId = path.startsWith('/learn/') ? path.slice('/learn/'.length) : '';
   return <TutorProvider path={path}><AppShell path={path}><Suspense fallback={fallback}>
-    {path === '/' || path === '/dashboard' ? <Dashboard />
+    {path === '/login' || path === '/signup' ? <AuthPage key={path} signup={path === '/signup'} />
+      : path === '/account' ? <AccountPage />
+      : path === '/' || path === '/dashboard' ? <Dashboard />
       : path === '/learn' ? <Curriculum />
         : path === '/learn/superposition' ? <SuperpositionLesson />
           : isFoundationId(lessonId) ? <FoundationLesson key={lessonId} id={lessonId} />
-          : path === '/lab' || path === '/lab/states' ? url.searchParams.has('algorithm') && !algorithm
+          : path === '/lab' || path === '/lab/states' ? url.searchParams.has('saved')
+            ? <SavedLab id={url.searchParams.get('saved')!} exploring={path === '/lab/states'} />
+            : url.searchParams.has('algorithm') && !algorithm
             ? <main className="q-page"><h1>Algorithm copy unavailable</h1><p>Open the experiment and send its generated circuit to the Lab again. Your saved circuits are safe.</p><ActionLink href="/algorithms">Back to algorithms</ActionLink></main>
             : <CircuitLab key={algorithm?.workspaceKey ?? experiment ?? 'free'} experiment={algorithm ? null : experiment} algorithm={algorithm ?? undefined} initialExploring={path === '/lab/states'} />
             : path === '/progress' ? <Progress />

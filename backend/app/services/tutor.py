@@ -12,13 +12,14 @@ from app.schemas.simulation import SimulationRequest
 from app.schemas.tutor import TutorAnswer, TutorRequest, TutorResponse, ValidatedSuggestion
 from app.services.qiskit_simulator import SimulationExecutionError
 from app.services.tutor_context import build_context, circuit_facts
-from app.services.tutor_provider import OpenAIProvider, TutorFailure, TutorProvider
+from app.services.tutor_provider import TutorFailure, TutorProvider
+from app.services.gemini_provider import create_provider
 
 
 class TutorService:
     def __init__(self, settings: TutorSettings, provider: TutorProvider | None = None):
         self.settings = settings
-        self.provider = provider if provider is not None else OpenAIProvider(settings)
+        self.provider = provider if provider is not None else create_provider(settings)
         self.active = 0
         self.admitted: deque[float] = deque()
 

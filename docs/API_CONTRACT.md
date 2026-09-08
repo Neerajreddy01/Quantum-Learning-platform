@@ -464,3 +464,45 @@ conventions](VARIATIONAL_ALGORITHMS.md#api-contract). The result embeds the
 unchanged simulation/trace schemas above, plus actual objective history and an
 independent exact reference. Counts are sampled only for the final best circuit;
 objective values use exact complex state expectations.
+
+## Authentication and personal-data additions
+
+All existing quantum, lesson, challenge and Tutor routes remain public and keep
+their contracts. Supabase's official Auth client handles signup/login, refresh
+and logout directly against the configured Auth service. The application adds
+only `/api/account/*`. Every personal-data endpoint requires `Authorization:
+Bearer <Supabase access token>`; the backend obtains identity using the project's
+Auth `/user` endpoint, never from a client `userId` or decoded unverified JWT.
+
+| Method / path | Request / result |
+| --- | --- |
+| GET `/api/account/config` | Public `{configured, storageConfigured, url, publishableKey}`; never a secret key |
+| GET `/api/account/profile` | Own `{id, displayName, createdAt, updatedAt}` |
+| PATCH `/api/account/profile` | `{displayName}` → own profile |
+| GET `/api/account/circuits?offset=0` | Own records; 20/page, offsets 0–100 |
+| POST `/api/account/circuits` | `{id: UUID, title, description?, circuitData: SimulationRequest}` → record, 201; retry ID is idempotent |
+| GET `/api/account/circuits/{uuid}` | One owned record; 404 for missing or another user's ID |
+| PATCH `/api/account/circuits/{uuid}` | `{title, description?, circuitData, version}` → next version; 409 on concurrent change |
+| DELETE `/api/account/circuits/{uuid}?version=1` | Owned, version-checked permanent delete; 204 |
+| GET `/api/account/progress` | `{lessons, attempts}`; own completion/score summaries, not circuit result data |
+| POST `/api/account/progress/lessons` | `{lessonId}` → 204; insert-only, explicitly self-reported completion |
+| POST `/api/account/progress/challenges` | Existing `{challengeId, submissionId, circuit}` grading request → existing `GradeResponse`; regrade and insert immutable attempt |
+
+A saved circuit response has `{id, userId, title, description, circuitData,
+version, createdAt, updatedAt}`. `circuitData` is exactly the existing validated
+canonical request, with all 16 gates, q0 least significant, radian angles, shots,
+seed and chosen simulator. No state/probabilities are fabricated or stored as
+authoritative results; opening a record runs the existing simulator.
+
+Lesson summaries: `{lessonId, completedAt, source}` with source
+`self-reported-lesson-completion`. Attempt summaries: `{submissionId, challengeId,
+score, targetAchieved, createdAt}`. The database also retains the canonical graded
+snapshot and digest. Duplicate IDs cannot overwrite different evidence. Existing
+account completion and best scores cannot be lowered by an import.
+
+Personal-data responses are `Cache-Control: no-store`. Sanitized errors use
+`{error:{code,message}}`: 401 missing/invalid identity, 404 inaccessible record,
+409 conflict/storage limit, 413 body limit, 422 validation, 429 busy, 502 invalid
+upstream response, 503 unconfigured/unavailable, 504 deadline. These routes alone
+add GET/POST/PATCH/DELETE CORS methods and the Authorization header for configured
+origins. See [complete setup and bounds](AUTH_PERSISTENCE.md).

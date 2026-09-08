@@ -3,6 +3,7 @@ import { Link } from './navigation';
 import { Icon, type IconName } from './ui';
 import { foundations, isFoundationId } from '../lesson/foundations/content';
 import { TutorLauncher } from '../tutor/TutorProvider';
+import { useAuth } from '../auth/AuthProvider';
 
 const items: { href: string; label: string; icon: IconName; upcoming?: boolean }[] = [
   { href: '/', label: 'Dashboard', icon: 'dashboard' },
@@ -26,6 +27,7 @@ function initialCollapsed() {
   try { return localStorage.getItem('qlp-navigation-collapsed') === 'true'; } catch { return false; }
 }
 export default function AppShell({ path, children }: { path: string; children: ReactNode }) {
+  const auth = useAuth();
   const focused = path.startsWith('/lab') || path.startsWith('/learn/') || path.startsWith('/challenges/') || path.startsWith('/algorithms/');
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [expanded, setExpanded] = useState(false);
@@ -33,7 +35,7 @@ export default function AppShell({ path, children }: { path: string; children: R
   const menuButton = useRef<HTMLButtonElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const lessonId = path.slice('/learn/'.length);
-  const title = path === '/algorithms/vqe' ? 'VQE' : path === '/algorithms/qaoa' ? 'QAOA' : path === '/algorithms/deutsch-jozsa' ? 'Deutsch–Jozsa' : path === '/algorithms/grover' ? 'Grover’s search' : path.startsWith('/challenges/') ? 'Challenge workspace' : path.startsWith('/learn/') && isFoundationId(lessonId) ? foundations[lessonId].title : path === '/learn/superposition' ? 'Superposition & the Hadamard gate' : path === '/lab/states' ? 'State Explorer' : items.find((item) => item.href === path)?.label ?? (path === '/dashboard' ? 'Dashboard' : 'Page not found');
+  const title = path === '/account' ? 'Account' : path === '/login' ? 'Log in' : path === '/signup' ? 'Create account' : path === '/algorithms/vqe' ? 'VQE' : path === '/algorithms/qaoa' ? 'QAOA' : path === '/algorithms/deutsch-jozsa' ? 'Deutsch–Jozsa' : path === '/algorithms/grover' ? 'Grover’s search' : path.startsWith('/challenges/') ? 'Challenge workspace' : path.startsWith('/learn/') && isFoundationId(lessonId) ? foundations[lessonId].title : path === '/learn/superposition' ? 'Superposition & the Hadamard gate' : path === '/lab/states' ? 'State Explorer' : items.find((item) => item.href === path)?.label ?? (path === '/dashboard' ? 'Dashboard' : 'Page not found');
   useEffect(() => {
     document.title = `${title} · Quantum Learning`;
     setExpanded(false);
@@ -71,6 +73,7 @@ export default function AppShell({ path, children }: { path: string; children: R
       <header className="q-topbar"><button className="q-menu q-icon-button" ref={menuButton} aria-label="Open navigation" aria-haspopup="dialog" onClick={() => drawer.current?.showModal()}><Icon name="menu" /></button>
         <div className="q-breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong>{title}</strong></div>
         <span className="q-session-label"><span /> This tab’s session</span>
+        <Link className="account-link" href={auth.session ? '/account' : '/login'}>{auth.session ? 'Account' : 'Log in'}</Link>
         {focused && <span className="q-focus-label">Focus workspace</span>}
         {focused && !path.startsWith('/challenges/') && <TutorLauncher />}
       </header>

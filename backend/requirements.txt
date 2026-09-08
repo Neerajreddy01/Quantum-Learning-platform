@@ -55,5 +55,6 @@ jiter==0.16.0
 sniffio==1.3.1
 # Runtime HTTP transport used by the SDK (also used by FastAPI's test client).
 httpcore2==2.12.0
+# Also used directly for bounded Supabase/Gemini REST requests; unchanged pin.
 httpx2==2.12.0
 truststore==0.10.4

@@ -27,13 +27,15 @@ import { useTutorLabContext } from '../tutor/TutorProvider';
 import type { Challenge } from '../challenges/types';
 import { ChallengeBrief, ChallengeGrading } from '../challenges/ChallengeGuide';
 import type { AlgorithmWorkspace } from '../algorithms/workspace';
+import SaveCircuit from '../auth/SaveCircuit';
+import type { SavedCircuit } from '../auth/api';
 
-export default function CircuitLab({ experiment = null, initialExploring = false, challenge, nextChallenge, algorithm }: { experiment?: WorkspaceExperiment | null; initialExploring?: boolean; challenge?: Challenge; nextChallenge?: Challenge; algorithm?: AlgorithmWorkspace }) {
+export default function CircuitLab({ experiment = null, initialExploring = false, challenge, nextChallenge, algorithm, saved }: { experiment?: WorkspaceExperiment | null; initialExploring?: boolean; challenge?: Challenge; nextChallenge?: Challenge; algorithm?: AlgorithmWorkspace; saved?: SavedCircuit }) {
   const guided = foundationWorkspace(experiment);
   const legacy = experiment === 'h' || experiment === 'hh' ? experiment : null;
-  const [initialRequest] = useState(() => algorithm?.definition.circuit ?? challenge?.startingCircuit ?? (guided ? foundationCircuit(guided.id, guided.experiment) : legacy ? lessonCircuit(legacy) : undefined));
-  const workspaceKey = algorithm?.workspaceKey ?? (challenge ? `challenge:${challenge.id}` : experiment ?? 'free');
-  const { request, error: editError, dispatch, canUndo, canRedo } = useCircuitEditor(initialRequest, workspaceKey, !!challenge || !!algorithm);
+  const [initialRequest] = useState(() => saved?.circuitData ?? algorithm?.definition.circuit ?? challenge?.startingCircuit ?? (guided ? foundationCircuit(guided.id, guided.experiment) : legacy ? lessonCircuit(legacy) : undefined));
+  const workspaceKey = saved ? `saved:${saved.userId}:${saved.id}:v${saved.version}` : algorithm?.workspaceKey ?? (challenge ? `challenge:${challenge.id}` : experiment ?? 'free');
+  const { request, error: editError, dispatch, canUndo, canRedo } = useCircuitEditor(initialRequest, workspaceKey, !!challenge || !!algorithm || !!saved);
   const trace = useStateTrace(request);
   const [exploring, setExploring] = useState(initialExploring);
   const [codeMode, setCodeMode] = useState(false);
@@ -68,7 +70,7 @@ export default function CircuitLab({ experiment = null, initialExploring = false
     active.current?.abort(); active.current = null;
     setLoading(false); setError(null);
   }, [request.backend]);
-  useEffect(() => { if (!challenge && !algorithm) rememberWorkspace(experiment); }, [experiment, challenge, algorithm]);
+  useEffect(() => { if (!challenge && !algorithm && !saved) rememberWorkspace(experiment); }, [experiment, challenge, algorithm, saved]);
   useEffect(() => { setExploring(initialExploring); setMobilePanel('circuit'); }, [initialExploring]);
   useEffect(() => {
     const foundation = foundationWorkspace(experiment);
@@ -134,6 +136,7 @@ export default function CircuitLab({ experiment = null, initialExploring = false
     if (event.key === 'Escape' && (selected || pending)) { event.preventDefault(); deselect(); }
   }}>
     {challenge && <ChallengeBrief challenge={challenge} />}
+    {saved && <div className="lab-notice"><strong>Saved circuit · {saved.title}</strong><p>This account workspace has a separate draft and Undo history. Your free Lab draft is unchanged. Updates require an explicit save.</p><Link href="/account">Back to account</Link> · <Link href="/lab?workspace=free">Open free exploration</Link></div>}
     {algorithm && <div className="lab-notice algorithm-lab-source"><strong>Algorithm circuit · editable copy</strong><span>This workspace has its own draft and Undo history. Changes here do not alter the algorithm experiment.</span><Link href={algorithm.returnHref}>Return to algorithm</Link></div>}
     <header className="lab-toolbar">
       <div><p className="lab-eyebrow">{challenge ? 'YOUR CHALLENGE CIRCUIT' : experiment ? 'GUIDED EXPERIMENT' : 'BUILD · RUN · OBSERVE'}</p>{challenge ? <h2>Circuit Lab</h2> : <h1>Circuit Lab</h1>}</div>
@@ -152,6 +155,7 @@ export default function CircuitLab({ experiment = null, initialExploring = false
       {!challenge && !algorithm && <Link className="lab-lesson-link" href={guided ? `/learn/${guided.id}` : '/learn/superposition'}>{experiment ? 'Return to lesson' : 'Learn: Superposition'}</Link>}
     </header>
     <div className="lab-simulator-row"><SimulatorSelector value={request.backend} onChange={backend => dispatch({ type: 'backend', backend })} /></div>
+    <SaveCircuit request={request} source={saved} blocked={shotsPending || pending !== null} />
     <nav className="lab-mobile-nav" aria-label="Workspace panels">
       {(['settings', 'circuit', 'results'] as const).map((panel) => <button key={panel} aria-pressed={mobilePanel === panel} data-active={mobilePanel === panel} onClick={() => { setMobilePanel(panel); if (panel !== 'circuit') setExploring(false); }}>{panel === 'settings' ? 'Gates & settings' : panel === 'circuit' ? 'Circuit' : 'Results'}</button>)}
     </nav>

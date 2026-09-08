@@ -1,5 +1,30 @@
 # Quantum Learning Platform
 
+## Accounts without a guest paywall
+
+`/signup`, `/login`, and `/account` add Supabase email/password authentication,
+session restoration, profile editing, saved circuits and an explicit learning
+record. All existing lessons, Lab, State Explorer, Challenges and algorithms
+remain accessible to guests. No frontend secret or AI key is required: public
+auth configuration comes from `/api/account/config` on the same backend.
+
+In the Lab, expand **Save circuit to account**. A saved record contains the
+existing canonical circuit and simulator settings. Open records from Account;
+their user/record/version-specific workspace preserves the unrelated free draft,
+Code Mode and Undo/Redo. Saving updates requires an explicit action; version
+conflicts keep the draft intact. Deletion is confirmed and permanent.
+
+The Progress and Account pages let users explicitly add completed lessons and
+best/latest challenge snapshots from this tab. No guest progress is automatically
+imported or written over account records. Challenge scores are freshly computed
+by the server; lesson completions are labelled self-reported. Saved summaries
+do not replace the existing session-local learning evidence.
+
+Runtime addition: official `@supabase/auth-js@2.116.0`; development-only
+`@electric-sql/pglite@0.5.8` runs real PostgreSQL migration/RLS tests without Docker.
+Run `npm run test:database` as well as typecheck, build and browser tests.
+See [setup, API and verification](../docs/AUTH_PERSISTENCE.md).
+
 ## Two real simulators
 
 Circuit Lab now has one compact **Simulator** selector above the workspace:
@@ -127,8 +152,8 @@ Open **http://127.0.0.1:5173/learn/superposition** for **Superposition and the
 Hadamard Gate**, or follow “Learn: Superposition” in the Lab toolbar. Nine short
 sections introduce the ideas from scratch, ask for predictions, guide independent
 construction of H and H→H in the existing Lab, explain real Qiskit results, and
-finish with a deterministic five-question check. Progress is tab-session only,
-not saved to an account. See [the lesson implementation and verification
+finish with a deterministic five-question check. Detailed evidence remains in the
+tab session; completed summaries can now be explicitly saved to an account. See [the lesson implementation and verification
 report](../docs/LESSON_SUPERPOSITION.md) for architecture, numerical observations,
 tests and persistence limits.
 
@@ -137,8 +162,8 @@ An interactive React + TypeScript + Vite scientific workspace connected to the
 Circuit Test page remains independently accessible at `/circuit-test` with all
 of its original integration assertions preserved. No new dependencies were
 added for the editor or tutor UI. Contextual AI tutoring is optional and requires
-backend configuration. No authentication, database, external fonts, unsupported
-gates, or client-side simulated results are included.
+backend configuration. The account integration described above is additive;
+there are no external fonts, unsupported gates, or client-side simulated results.
 
 ## Requirements and install
 

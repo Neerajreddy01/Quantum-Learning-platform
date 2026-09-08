@@ -24,11 +24,17 @@ class ApiCORSMiddleware:
             app, allow_origins=allow_origins, allow_credentials=False,
             allow_methods=["GET", "POST", "DELETE"], allow_headers=["Content-Type"],
         )
+        self.account = CORSMiddleware(
+            app, allow_origins=allow_origins, allow_credentials=False,
+            allow_methods=["GET", "POST", "PATCH", "DELETE"], allow_headers=["Content-Type", "Authorization"],
+        )
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         # Adding a write endpoint must not grant POST preflights to health/docs.
         middleware = (
-            self.variational
+            self.account
+            if scope["type"] == "http" and scope["path"].startswith("/api/account/")
+            else self.variational
             if scope["type"] == "http" and (scope["path"] == "/api/variational" or scope["path"].startswith("/api/variational/"))
             else self.simulation
             if scope["type"] == "http" and scope["path"] in {"/api/simulate", "/api/simulate/trace"}
