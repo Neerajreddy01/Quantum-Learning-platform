@@ -9,6 +9,9 @@ import { openVariationalWorkspace } from './workspace';
 
 export const decimal = (x: number) => (Math.abs(x) < 1e-10 ? 0 : x).toFixed(8);
 export function Convergence({ history, definition }: { history: Evaluation[]; definition: Definition }) {
+  const [inspected, setInspected] = useState<number | null>(null);
+  const selected = Math.max(0, Math.min(inspected ?? history.length - 1, history.length - 1));
+  const evaluation = history[selected];
   const vqe = definition.request.algorithm === 'vqe', sign = vqe ? 1 : -1;
   const reference = definition.reference.value;
   const values = [reference, ...history.map(h => h.expectation)];
@@ -22,10 +25,11 @@ export function Convergence({ history, definition }: { history: Evaluation[]; de
       <line x1="62" x2="622" y1={y(reference)} y2={y(reference)} className="variational-reference" />
       <polyline className="variational-trials" points={history.map((h, i) => `${x(i)},${y(h.expectation)}`).join(' ')} />
       <polyline className="variational-best" points={history.map((h, i) => `${x(i)},${y(sign * h.bestObjective)}`).join(' ')} />
-      {history.length === 1 && <circle cx={x(0)} cy={y(history[0]!.expectation)} r="4" className="variational-dot" />}
+      {evaluation && <><line x1={x(selected)} x2={x(selected)} y1="20" y2="240" className="variational-crosshair" /><circle cx={x(selected)} cy={y(evaluation.expectation)} r="6" className="variational-dot" /></>}
       <text x="4" y="24">{high.toFixed(3)}</text><text x="4" y="240">{low.toFixed(3)}</text>
       <text x="62" y="270">Evaluation 1</text><text x="622" y="270" textAnchor="end">{history.length}</text>
     </svg><p className="variational-legend"><span>Light: evaluated state</span><span>Dark: best observed</span><span>Dashed: exact classical reference ({decimal(reference)})</span></p>
+      {evaluation && <div className="variational-evaluation"><label>Inspect an evaluation<input type="range" aria-label="Evaluation to inspect" min={0} max={Math.max(0, history.length - 1)} value={selected} disabled={history.length < 2} onChange={event => setInspected(Number(event.target.value))} aria-valuetext={`Evaluation ${evaluation.evaluation}: ${decimal(evaluation.expectation)}`} /></label><output aria-live="polite"><span>Evaluation {evaluation.evaluation} · {vqe ? 'Energy' : 'Expected cut'}</span><strong>{decimal(evaluation.expectation)}</strong></output></div>}
       <details className="algorithm-details"><summary>Evaluation history · {history.length} real objective calls</summary><div className="variational-table-scroll"><table className="algorithm-counts"><caption>Angles in radians; iteration = completed Powell sweeps when evaluated</caption><thead><tr><th>Evaluation</th><th>Iteration</th><th>{vqe ? 'Energy' : 'Expected cut'}</th><th>Minimized objective</th><th>Angles</th></tr></thead><tbody>{history.map(h => <tr key={h.evaluation}><td>{h.evaluation}</td><td>{h.iteration}</td><td>{decimal(h.expectation)}</td><td>{decimal(h.objective)}</td><td>{h.parameters.map(a => a.toFixed(5)).join(', ')}</td></tr>)}</tbody></table></div></details>
     </> : <p role="status">Waiting for the first quantum state evaluation. Worker startup is included in the time limit.</p>}
   </section>;

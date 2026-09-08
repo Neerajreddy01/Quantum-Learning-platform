@@ -9,10 +9,12 @@ import { useVariational } from './useVariational';
 import { openVariationalWorkspace } from './workspace';
 import VariationalResults, { Convergence } from './VariationalResults';
 import type { Definition, GraphId, VariationalId } from './types';
+import VariationalMotif from '../algorithms/VariationalMotif';
 import '../lab/lab.css';
 import '../lab/explorer.css';
 import '../algorithms/algorithms.css';
 import './variational.css';
+import '../algorithms/studio-algorithms.css';
 
 const nothing = () => {};
 function AngleEditor({ definition, onApply }: { definition: Definition; onApply: (a: number[]) => void }) {
@@ -56,15 +58,18 @@ export default function Variational({ id }: { id: VariationalId }) {
   const result = e.job?.result ?? null;
   return <main className="q-page algorithm-page variational-page">
     <Link className="q-text-link" href="/algorithms">← All algorithms</Link>
-    <header className="algorithm-module-header"><div><p className="q-eyebrow">ALGORITHM EXPLORER / {vqe ? '03 · FIND A LOW-ENERGY STATE' : '04 · SEARCH FOR A GOOD CUT'}</p><h1>{vqe ? 'VQE' : 'QAOA'}</h1><p>{vqe ? 'Variational Quantum Eigensolver' : 'Quantum Approximate Optimization Algorithm'}</p><div className="q-inline-meta"><span>Real hybrid optimization</span><span>{vqe ? '2 qubits · 4 angles' : '2–3 vertices · 1–2 layers'}</span><span>Local simulation only</span></div></div></header>
+    <header className="algorithm-module-header"><div><p className="q-eyebrow">ALGORITHM EXPLORER / {vqe ? '03 · FIND A LOW-ENERGY STATE' : '04 · SEARCH FOR A GOOD CUT'}</p><h1>{vqe ? 'VQE' : 'QAOA'}</h1><p>{vqe ? 'Variational Quantum Eigensolver' : 'Quantum Approximate Optimization Algorithm'}</p><div className="q-inline-meta"><span>Real hybrid optimization</span><span>{vqe ? '2 qubits · 4 angles' : '2–3 vertices · 1–2 layers'}</span><span>Local simulation only</span></div><a href="#experiment" className="q-button q-button-primary algorithm-start">Configure experiment <span aria-hidden="true">↓</span></a></div><VariationalMotif id={id} /></header>
     <nav className="algorithm-jump-nav" aria-label="Variational learning sections"><a href="#problem">Understand</a><a href="#experiment">Circuit & parameters</a><a href="#optimize">Predict & optimize</a><a href="#inspect">Inspect evidence</a><a href="#understanding">Check understanding</a></nav>
     <section id="problem" className="variational-problem"><div className="algorithm-section-label"><span>01</span><h2>{vqe ? 'Find the lowest energy you can.' : 'Put connected vertices on opposite sides.'}</h2></div>
+      <p className="algorithm-problem-brief">{vqe ? 'Four angles control a trial state. Tune them to lower its energy for H = −IX − XI + 0.5 ZZ, then compare with the exact ground energy.' : 'Split a small graph into two groups. Tune the quantum circuit to improve the expected weight of edges crossing between them.'}</p>
+      <details className="algorithm-study-notes"><summary>Understand the idea <span>{vqe ? 'Hamiltonian, trial states & the variational principle' : 'Graph cuts, cost layers & the quantum mixer'}</span></summary>
       <div className="algorithm-results-grid"><div><h3>The problem</h3>{vqe ? <><p>A <strong>Hamiltonian</strong> is an operator that assigns energy to a quantum state. Our educational two-spin model is <code>H = −IX − XI + 0.5 ZZ</code>. These are dimensionless energy units, not molecular or laboratory predictions.</p><p>The <strong>ground state</strong> has the smallest possible energy. Classically, we can diagonalize this tiny 4 × 4 matrix to find it exactly: <code>E₀ = −√17 / 2 ≈ −2.06155281</code>.</p><p>In a Pauli string, the left letter acts on q1 and the right on q0. So IX means X on q0; XI means X on q1.</p></>
         : <><p><strong>MaxCut</strong> divides vertices into two groups to maximize the total weight of edges crossing between them. A bitstring records the groups: 0 on one side, 1 on the other.</p><p>For an edge i–j, <code>Cᵢⱼ = wᵢⱼ(I − ZᵢZⱼ) / 2</code>. Equal bits contribute zero; different bits contribute the positive edge weight. The total cost operator C adds these terms.</p><p>For these tiny graphs we enumerate every partition exactly. That maximum is a classical reference, separate from QAOA’s result.</p></>}</div>
       <div><h3>The quantum idea</h3>{vqe ? <><p>An <strong>ansatz</strong> is a tunable family of circuits. Our RY rotations choose directions, a CX allows entanglement, and two final RY rotations adjust the correlated state.</p><p>For each parameter vector θ, the simulator prepares |ψ(θ)⟩. Its <strong>expectation value</strong> is the average energy <code>E(θ) = ψ†Hψ</code>. Complex amplitudes—not just measurement probabilities—are needed for X and Y terms.</p><p>The <strong>variational principle</strong> says a normalized trial state has E(θ) ≥ E₀, apart from numerical tolerance. A small gap is evidence of a good trial energy; it does not guarantee every optimizer succeeds.</p></>
         : <><p>Hadamard gates begin with every partition in superposition. A <strong>cost layer</strong> applies <code>exp(−iγC)</code>, encoding cut values in phases. A <strong>mixer layer</strong> applies <code>exp(−iβΣX)</code>, so amplitudes interfere.</p><p>Each edge uses CX → P(−γw) → CX. The target holds the edge’s parity temporarily, so the P gate applies exactly the desired phase. RX(2β) on every vertex is the mixer. No unsupported RZZ gate is needed.</p><p>Repeat these layers p times. We <strong>maximize expected cut</strong> by asking a minimizer to minimize its negative. Expected cut is an average, not a promised measurement or quantum advantage.</p></>}</div></div>
       <div className="variational-loop" aria-label="Hybrid optimization loop"><span>1 · Bind angles</span><span>2 · Simulate state</span><span>3 · Calculate expectation</span><span>4 · Optimizer chooses new angles ↺</span></div>
       <p>A classical <strong>optimizer</strong> (bounded SciPy Powell) tries new angles using the calculated objective. Here evaluations are exact and noiseless; only the final measurement counts are sampled. Each outer iteration may need many objective evaluations.</p>
+      </details>
     </section>
     <section id="experiment" className="algorithm-experiment"><div className="algorithm-section-label"><span>02</span><h2>Choose one exact experiment.</h2></div>
       <div className="algorithm-controls-grid"><div className="algorithm-parameters">

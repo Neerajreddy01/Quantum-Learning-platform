@@ -79,3 +79,12 @@ Further screenshot, test, changed-file and limitation records are added as each 
 - `npm run build` passed. Browser suites `circuit-lab`, `state-explorer`, `code-mode`, `simulators`: **62 passed**. Includes all gate-code round trips, parameters, multi-qubit operations, keyboard/drag editing, Undo/Redo, preservation, invalidation, backend parity, bit order, outage paths, playback and camera invariance.
 - Local Bell UI review at 1440/390/320px: real run + playback reaches step 2, no document overflow, no page exceptions. Inspected `/tmp/qlp-lab-1440.png`, `/tmp/qlp-trace-1440.png`, `/tmp/qlp-code-1440.png`, and mobile strip captures. Mobile compact palette refined twice after rendered inspection.
 - Core contrast checks: ink on lavender **5.48:1**; accent text on canvas **6.37:1**; muted text on canvas **5.32:1**, on soft surface **4.94:1**. Focus uses the darker accent; actions use charcoal on lavender.
+
+### Slice 3: algorithm experiment studios
+
+- Four distinct conceptual circuit/graph introductions, a two-column editorial catalog, concise problem briefs and keyboard-accessible theory disclosures. All deeper teaching, mathematics and correctness caveats remain available.
+- Clear configure/predict/run/inspect hierarchy, refined oracle queries, marked items, stage groups, target-register results and actual iteration comparisons.
+- VQE/QAOA convergence now includes an accessible evaluation scrubber, actual-value readout and chart crosshair. It reads immutable backend evaluation history; no fitted or synthetic curves. Raw evaluation table remains available.
+- Build/TypeScript passed. Initial browser run: 40 passed, 3 tests needed the new parent theory disclosure opened before nested math. Updated interaction and added real numeric scrubber assertions. Full rerun: **43/43 passed**, including Qiskit/PennyLane optimization, cancellation, late responses, tiny budgets, invariance, circuit handoff, server outages and expanded mobile details.
+- All four module initial views plus catalog captured at 1440/390/320px with no document overflow or page exceptions. All four algorithms also executed through the actual local API for result review.
+- Inspected `/tmp/qlp-algorithm-catalog-1440.png`, `/tmp/qlp-algorithm-deutsch-jozsa-1440.png`, `/tmp/qlp-algorithm-vqe-1440.png`, `/tmp/qlp-algorithm-grover-390.png`, `/tmp/qlp-algorithm-qaoa-320.png`, `/tmp/qlp-algorithm-deutsch-jozsa-result-1440.png` and `/tmp/qlp-convergence-1440.png`.

@@ -298,6 +298,7 @@ for (const width of [320, 390, 768]) test(`desktop/mobile accessibility and expa
   await page.getByRole('radio', { name: 'I’m not sure yet' }).focus(); await page.keyboard.press('Space');
   await button(page, 'Submit prediction').focus(); await page.keyboard.press('Enter');
   await run(page);
+  await page.locator('.algorithm-study-notes > summary').click();
   await page.getByText('Optional mathematics · every symbol explained', { exact: true }).click();
   await page.getByText('Run details · exact parameters, circuit & raw values', { exact: true }).click();
   await page.getByText('Trace Details', { exact: true }).click();

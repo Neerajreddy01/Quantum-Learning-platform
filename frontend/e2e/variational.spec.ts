@@ -80,6 +80,12 @@ for (const width of [1440, 390]) for (const algorithm of ['vqe', 'qaoa'] as cons
     await expect(page.getByTestId('variational-backend')).toContainText(simulator === 'qiskit' ? 'Qiskit Aer' : 'PennyLane');
     await expect(page.getByTestId('variational-best')).toContainText(o.bestExpectation.toFixed(8));
     await expect(page.getByRole('img', { name: new RegExp(`${o.evaluations} actual evaluations`) })).toBeVisible();
+    const scrubber = page.getByRole('slider', { name: 'Evaluation to inspect', exact: true });
+    await scrubber.fill('0');
+    await expect(page.locator('.variational-evaluation output')).toContainText(o.history[0]!.expectation.toFixed(8));
+    await scrubber.focus(); await page.keyboard.press('End');
+    await expect(scrubber).toHaveValue(String(o.history.length - 1));
+    await expect(page.locator('.variational-evaluation output')).toContainText(o.history.at(-1)!.expectation.toFixed(8));
     await page.getByRole('heading', { name: 'The evidence from your experiment.' }).evaluate(el => el.scrollIntoView({ block: 'start' }));
     await page.screenshot({ path: info.outputPath('result.png') });
     await page.getByRole('heading', { name: algorithm === 'vqe' ? 'Follow the energy downward' : 'Follow the expected cut upward' }).evaluate(el => el.scrollIntoView({ block: 'start' }));

@@ -7,7 +7,7 @@ export function AlgorithmMotif({ id }: { id: AlgorithmId }) {
     <defs><pattern id={`grid-${id}`} width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="currentColor" opacity=".17" /></pattern></defs>
     <rect width="480" height="180" fill={`url(#grid-${id})`} />
     <g fill="none" stroke="currentColor" strokeWidth="1.3" opacity=".5"><path d="M30 65H448M30 113H448" /><path d="m438 60 10 5-10 5m0 38 10 5-10 5" /></g>
-    <g fill="#1b2e48" stroke="#78ded8"><rect x="80" y="47" width="38" height="36" rx="5" /><rect x="80" y="95" width="38" height="36" rx="5" /><rect x="166" y="35" width="104" height="108" rx="8" /><rect x="312" y="35" width="104" height="108" rx="8" /></g>
+    <g fill="#f5f1fb" stroke="#b39bcf"><rect x="80" y="47" width="38" height="36" rx="9" /><rect x="80" y="95" width="38" height="36" rx="9" /><rect x="166" y="35" width="104" height="108" rx="16" /><rect x="312" y="35" width="104" height="108" rx="16" /></g>
     <g fill="currentColor" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="15"><text x="99" y="71">H</text><text x="99" y="119">H</text><text x="218" y="85">{dj ? 'f(x)' : '− phase'}</text><text x="218" y="109" fontSize="11">ORACLE</text><text x="364" y="85">{dj ? 'H' : 'reflect'}</text><text x="364" y="109" fontSize="11">{dj ? 'INTERFERE' : 'DIFFUSER'}</text></g>
     <text x="240" y="169" textAnchor="middle" fill="currentColor" opacity=".7" fontSize="10" letterSpacing="1.5">{dj ? 'A PROPERTY FROM INTERFERENCE' : 'ONE ITERATION · THEN REPEAT WITH CARE'}</text>
   </svg>;
@@ -17,6 +17,8 @@ export function ProblemLesson({ id }: { id: AlgorithmId }) {
   const dj = id === 'deutsch-jozsa';
   return <section id="problem" className="algorithm-problem" aria-label="Understand the problem">
     <div className="algorithm-section-label"><span>01</span><h2>Start with a question.</h2></div>
+    <p className="algorithm-problem-brief">{dj ? 'A hidden rule is promised to be constant or balanced. Can a single oracle query reveal which?' : 'One item is marked. Can a phase change and a reflection make it more likely to appear?'}</p>
+    <details className="algorithm-study-notes"><summary>Understand the idea <span>Classical intuition, quantum steps & the mathematics</span></summary>
     <div className="algorithm-teaching-grid">
       <div><h3>{dj ? 'Same every time, or half and half?' : 'Which item passes the test?'}</h3>
         {dj ? <><p>A <strong>bit</strong> is 0 or 1. A <strong>Boolean function</strong> is a rule that takes one or more bits and returns one bit. For example, “return the rightmost bit” maps 00 → 0 and 01 → 1.</p><p>Imagine a sealed box holding the rule. You are promised it is <strong>constant</strong> (the same output for every input) or <strong>balanced</strong> (0 for exactly half the inputs, 1 for the other half). Your task is to tell which.</p></>
@@ -40,6 +42,7 @@ export function ProblemLesson({ id }: { id: AlgorithmId }) {
     <details className="algorithm-details"><summary>Optional mathematics · every symbol explained</summary>
       {dj ? <><p>Let <strong>n</strong> be the number of input bits, <strong>x</strong> an input bitstring, <strong>f(x)</strong> the Boolean output, and <strong>N = 2ⁿ</strong> the number of inputs. The all-zero input amplitude after interference is:</p><p className="algorithm-equation">a₀ = (1 / N) ∑ₓ (−1)<sup>f(x)</sup></p><p>The sum symbol ∑ means “add one term for each input.” Each term is +1 when f(x)=0 and −1 when f(x)=1. A constant function gives a₀ = +1 or −1; a balanced function gives a₀ = 0. The probability is |a₀|²: 1 or 0. These are input-register amplitudes with the separate helper state factored out.</p><p>The reversible oracle implements (x, y) → (x, y ⊕ f(x)), where y is the helper bit and ⊕ means addition modulo two (exclusive OR). The classical deterministic worst case is N/2 + 1 queries.</p></>
         : <><p>Let <strong>a</strong> be one amplitude and <strong>μ</strong> (mu) the average of all amplitudes. The diffuser maps a → 2μ − a. Our H/X/Z or H/X/CZ decomposition implements its negative: every amplitude also receives the same overall minus sign. This <strong>global phase</strong> changes no measurement probability or physical state; raw traces retain it.</p><p>For <strong>N</strong> items, one marked item, and <strong>k</strong> iterations, define the angle <strong>θ</strong> (theta) by sin(θ)=1/√N. Then ideal marked probability is:</p><p className="algorithm-equation">P(k) = sin²((2k + 1)θ)</p><p>√ means square root and sin² means square the sine. The repeating sine explains over-rotation. The interface displays probabilities from the executed circuit, with this formula used as an independent mathematical check in tests.</p></>}
+    </details>
     </details>
   </section>;
 }
