@@ -5,6 +5,7 @@
 - Starting branch: `feat/auth-persistence`; clean working tree and empty staging area.
 - Preserved checkpoint: `cbb2ee82346b93c24afccd91fbbeff41860d210a` (`stable-auth-progress`). Parent quantum checkpoint: `0e8c47e`.
 - UI branch: `feat/ui-polish-sih-2026`, created directly from the verified auth checkpoint. No merge to main, reset, clean, rebase, or push.
+- Reviewed implementation commits: `1f550dc` (public/auth), `916d31d` (Lab/state), `664db59` (algorithms), `6d7970a` (learning workspace/account/motion). Final delivery documentation is committed separately after regression completion.
 - Auth commit includes migration `202609090003_account_progress.sql`. Auth/persistence source, ownership contracts and RLS remain in scope for preservation.
 - Ignore checks cover backend/frontend `.env`, `.env.local`, `.venv`, `node_modules`, `dist`, and test results. Tracked environment paths contain only `.env.example` templates. Final credential-pattern review identified the pre-existing explicit local test credential marker in `backend/tests/account_double.py`; no private-key headers or newly introduced production credentials were identified. No credential values printed or changed.
 - Existing local frontend on 5173 and API on 8000 both return HTTP 200. Backend uses `app.main:create_app --factory`; unchanged.
@@ -108,6 +109,8 @@ Typography: local Avenir Next/Avenir with system sans fallback, no external font
 - Reviewed 1440px desktop, 768px tablet, 390px mobile and 320px narrow layouts. Final 28-screen capture sweep of Home/Login/Dashboard/Lab/Learn/Algorithms/Progress reported **no document overflow and no page exceptions**. Inspected final home/dashboard desktop, auth/Lab/algorithm tablet, and home/curriculum mobile captures.
 - A rendered computed-color spot check identified faint supporting labels and circuit placement symbols; these were darkened. Real State Explorer and all four algorithm result screens were also checked: the Bloch camera hint was darkened, and the primary hover surface refined to `#9D7DF0` for **4.69:1** contrast with ink. Also fixed a 320px math-symbol line break. This complements keyboard and reduced-motion tests; it is not a complete WCAG conformance certification.
 - Final representative screenshots are `/tmp/qlp-final-{home,login,dashboard,lab,learn,algorithms,progress}-{1440,768,390,320}.png`. They are local review artifacts, intentionally not committed. Earlier screenshots may predate minor final contrast refinements.
+- Full-page composition and a real selected optimizer evaluation were reviewed in `/tmp/qlp-final-home-full-1440.png` and `/tmp/qlp-final-convergence-detail.png`.
+- React best-practices review influenced the implementation: preserve lazy feature routes and existing workspace mounts, use expected-owner validation and cancellation for new reads, and keep animation frame state outside React with explicit cleanup.
 - TypeScript and production build passed after the motion/test additions. Main bundle: **390.78 kB / 115.86 kB gzip**, versus 382.55 / 112.87 kB before Motion. Feature routes remain lazy; no remote fonts or WebGL dependency.
 
 ## Changed files
@@ -130,7 +133,8 @@ Paths below are relative to the repository; no backend, migration, policy or env
 - Built-asset preview on local port 5175: **12 direct routes loaded without page exceptions or overflow**. Real homepage Bell trace returned 50/0/0/50 percent in canonical basis order. Narrow-screen ket remains on one line. Screenshot: `/tmp/qlp-production-bell-1440.png`.
 - Chromium touch emulation at 390px: tap-only Bell execution and trace steps, tap navigation to Lab, and native page scrolling passed. This supplements viewport/keyboard tests, not physical-device testing.
 - Initial complete browser run: **226 passed / 1 failed**. The new membrane test sampled before the second asynchronous initialization draw, rather than after settling. It now explicitly waits for a stable initialization interval, then independently asserts idle work, pointer response, spring settling, offscreen suspension and reduced motion. **Five consecutive repetitions passed** after correction; no application change was needed for this timing issue.
-- Complete browser suite: in progress; final result recorded before delivery.
+- Final clean complete browser suite: `npm run test:e2e` — **227/227 passed in 8.7 minutes**, one worker, no retries. This includes public/auth, owner isolation, learning journeys, challenge grading, all gate/code workflows, both simulators, trace playback, reduced motion, tutor grounding with an explicit provider double, and real bounded variational jobs.
+- Outage tests deliberately stop their own isolated API on port 8001; their proxy-error log entries are expected test evidence, not failures of the owner's API on port 8000.
 - Backend: `.venv/bin/python -m pytest -q` — **2,148 passed in 54.66s**.
 - Local database/RLS tests: `node --test tests/database.test.mjs tests/account-progress.test.mjs` — **14 passed**, including owner isolation, anonymous denial, canonical Bell persistence, immutable retries and migration rollback behavior.
 
@@ -144,3 +148,4 @@ Paths below are relative to the repository; no backend, migration, policy or env
 - Saved account records and session-local activity remain explicitly separate; dashboard milestones reflect this tab's evidence and do not silently import account progress.
 - Visual checks used installed Chromium on this machine. No Safari/Firefox, physical-device, assistive-technology or full GPU benchmark claim. Keyboard, focus, touch-friendly controls and reduced-motion paths were exercised where documented.
 - No deployment or push performed; branch target must be confirmed before publishing. Main is untouched. Review artifacts and test/build outputs remain ignored or under `/tmp`.
+- Temporary production-preview process on 5175 was stopped after verification. The existing development preview on 5173 and backend on 8000 were left running.
