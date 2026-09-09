@@ -60,21 +60,20 @@ function AccountContent({ userId }: { userId: string }) {
       navigate('/login');
     } catch (cause) { if (!controller.signal.aborted) { setError(cause instanceof Error ? cause.message : 'Logout failed.'); setBusy(false); } }
   }
-  return <main className="q-page account-panel"><h1>Your account</h1><p>{auth.session?.user.email}</p>
-    <p>Saved work belongs to this account. Guest drafts and lesson activity in this tab are kept separately.</p>
-    <button className="q-button q-button-secondary" disabled={busy} onClick={() => void logout()}>Log out</button>
+  return <main className="q-page account-panel"><header className="account-heading"><div><p className="q-eyebrow">YOUR PERSONAL CORNER OF QUANTUM</p><h1>Your account</h1><p className="account-email">{auth.session?.user.email}</p><p>Saved work belongs to this account. Guest drafts and lesson activity in this tab are kept separately.</p></div>
+    <button className="q-button q-button-secondary" disabled={busy} onClick={() => void logout()}>Log out</button></header>
     {!auth.storageConfigured && <p role="status">Authentication is available, but account storage still needs server configuration.</p>}
     {error && <p role="alert">{error} <button onClick={() => setRevision(v => v + 1)}>Reload account</button></p>}{notice && <p role="status">{notice}</p>}
-    {profile && <section aria-label="Profile"><h2>Profile</h2><form onSubmit={event => { event.preventDefault(); void updateProfile(); }}><label>Display name<input maxLength={80} value={name} onChange={event => setName(event.target.value)} /></label><button className="q-button q-button-secondary" disabled={busy}>Save profile</button></form></section>}
-    <section aria-label="Saved circuits"><h2>Saved circuits</h2><Link href="/lab">Build a circuit in the Lab →</Link>
+    <div className="account-grid">{profile && <section className="account-profile" aria-label="Profile"><span className="account-avatar" aria-hidden="true">{profile.displayName.trim().slice(0, 1).toUpperCase() || 'Q'}</span><h2>Profile</h2><p>A name to make this workspace yours.</p><form onSubmit={event => { event.preventDefault(); void updateProfile(); }}><label>Display name<input autoComplete="nickname" maxLength={80} value={name} onChange={event => setName(event.target.value)} aria-describedby="profile-help" /></label><small id="profile-help">Up to 80 characters. You can change this anytime.</small><button className="q-button q-button-primary" disabled={busy}>{busy ? 'Please wait…' : 'Save profile'}</button></form></section>}
+    <section className="account-circuits" aria-label="Saved circuits"><div className="q-section-heading"><div><p className="q-eyebrow">YOUR EXPERIMENT LIBRARY</p><h2>Saved circuits</h2></div><Link className="q-text-link" href="/lab">Build a circuit in the Lab →</Link></div>
       {!circuits && !error && <p role="status">Loading saved circuits…</p>}
-      {circuits?.length === 0 && <p>No saved circuits on this page.</p>}
-      <ul className="account-library">{circuits?.map(row => <li key={row.id}><h3>{row.title}</h3><p>{row.description}</p><p>{row.circuitData.numQubits} qubits · {row.circuitData.gates.length} gates · {row.circuitData.backend === 'qiskit' ? 'Qiskit Aer' : 'PennyLane'} · Version {row.version}</p>
-        <div className="account-actions"><Link href={`/lab?saved=${row.id}`}>Open circuit</Link><button disabled={busy} onClick={() => setDeleting(row)} aria-label={`Delete ${row.title}`}>Delete</button></div>
+      {circuits?.length === 0 && <div className="account-empty"><span aria-hidden="true">|ψ⟩</span><h3>{offset === 0 ? 'Make something worth revisiting.' : 'You’ve reached the end of this page.'}</h3><p>No saved circuits on this page.</p><p>Save from the Lab to keep a named experiment here. Your free draft stays separate.</p></div>}
+      <ul className="account-library">{circuits?.map(row => <li key={row.id}><div className="account-circuit-heading"><h3>{row.title}</h3><span className="q-badge q-badge-neutral">Version {row.version}</span></div>{row.description && <p>{row.description}</p>}<p>{row.circuitData.numQubits} qubits · {row.circuitData.gates.length} gates · {row.circuitData.backend === 'qiskit' ? 'Qiskit Aer' : 'PennyLane'}</p>
+        <div className="account-actions"><Link className="q-button q-button-secondary" href={`/lab?saved=${row.id}`}>Open circuit</Link><time dateTime={row.updatedAt}>Updated {new Date(row.updatedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</time><button className="account-delete" disabled={busy} onClick={() => setDeleting(row)} aria-label={`Delete ${row.title}`}>Delete</button></div>
       </li>)}</ul>
       <div className="account-actions"><button disabled={offset === 0 || busy} onClick={() => setOffset(v => v - 20)}>Previous page</button><span>Page {offset / 20 + 1}</span><button disabled={!circuits || circuits.length < 20 || offset >= 80 || busy} onClick={() => setOffset(v => v + 20)}>Next page</button></div>
       {deleting && <section role="alert" aria-label="Confirm circuit deletion"><p>Permanently delete “{deleting.title}”? This cannot be undone in your account. Other drafts are not affected.</p><div className="account-actions"><button disabled={busy} onClick={() => void remove()}>Confirm delete</button><button disabled={busy} onClick={() => setDeleting(null)}>Keep circuit</button></div></section>}
-    </section><AccountProgressPanel /></main>;
+    </section></div><AccountProgressPanel /></main>;
 }
 export default function AccountPage() {
   const auth = useAuth();

@@ -2,7 +2,7 @@
    Lab retains its tested 1000px workspace panel breakpoint. */
 :root {
   --q-navy: #202833; --q-navy-raised: #303947; --q-blue: #6543b5; --q-blue-hover: #513397;
-  --q-lavender: #a88bfa; --q-lavender-hover: #9877ef; --q-lavender-soft: #eee8fb;
+  --q-lavender: #a88bfa; --q-lavender-hover: #9d7df0; --q-lavender-soft: #eee8fb;
   --q-cyan: #c5b2fa; --q-ink: #202833; --q-muted: #5d6674; --q-line: #dce3eb;
   --q-paper: #f4f5f7; --q-surface: #fff; --q-soft-blue: #e9edf3; --q-pale: #e6ebf3;
   --q-success: #24735e; --q-warning: #8a611d; --q-error: #a53848;

@@ -217,3 +217,36 @@ test('unconfigured account mode leaves guests usable with honest setup message',
   await page.goto('/signup'); await expect(page.getByRole('status')).toContainText('not configured'); await expect(button(page,'Sign up')).toBeDisabled();
   await page.getByRole('link',{name:'Continue as guest',exact:true}).click(); await expect(button(page,'Run Simulation')).toBeEnabled();
 });
+
+for (const width of [1440, 390, 320]) test(`personal dashboard and account library use owner data at ${width}px`, async ({page}, info) => {
+  await page.setViewportSize({ width, height: 1000 }); await page.emulateMedia({ reducedMotion: 'reduce' });
+  await login(page);
+  await page.getByLabel('Display name', { exact: true }).fill('Quantum Explorer');
+  await button(page, 'Save profile').click(); await expect(page.getByRole('status').filter({ hasText: 'Profile saved.' })).toBeVisible();
+  await page.goto('/lab?workspace=free'); await page.getByLabel('Load template', { exact: true }).selectOption('bell');
+  const row = await save(page, `My Bell experiment ${width}`);
+  await page.goto('/account'); await expect(page.getByRole('heading', { name: row.title, exact: true })).toBeVisible();
+  await page.screenshot({ path: info.outputPath(`account-${width}.png`), fullPage: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.goto('/dashboard'); await expect(page.getByRole('heading', { level: 1 })).toContainText('Quantum Explorer');
+  const library = page.getByRole('region', { name: 'Recent saved circuits', exact: true });
+  await expect(library.getByRole('heading', { name: row.title, exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Recent quantum activity', exact: true })).toContainText(row.title);
+  await expect(page.getByRole('region', { name: 'Learning milestones', exact: true }).getByText('Achieved', { exact: true })).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath(`personal-dashboard-${width}.png`), fullPage: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await logout(page); await login(page, 'bob'); await page.goto('/dashboard');
+  await expect(page.getByRole('heading', { level: 1 })).not.toContainText('Quantum Explorer');
+  await expect(page.getByRole('region', { name: 'Recent saved circuits', exact: true })).not.toContainText(row.title);
+});
+
+test('dashboard library failure is retryable without fabricated results', async ({page}) => {
+  await login(page);
+  await page.getByLabel('Display name', { exact: true }).fill('Library Retry Tester');
+  await button(page, 'Save profile').click(); await expect(page.getByRole('status').filter({ hasText: 'Profile saved.' })).toBeVisible();
+  await page.route('**/api/account/circuits?offset=0', route => route.fulfill({ status: 503, body: '{}' }));
+  await page.goto('/dashboard'); await expect(page.getByText('Your library couldn’t load.')).toBeVisible();
+  await page.unroute('**/api/account/circuits?offset=0');
+  await button(page, 'Retry library').click(); await expect(page.getByRole('heading', { level: 1 })).toContainText('Library Retry Tester');
+  await expect(page.getByText('Your library couldn’t load.')).toHaveCount(0);
+});

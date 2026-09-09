@@ -29,7 +29,7 @@
 .q-app .algorithm-marked button { border-radius: 12px; min-height: 80px; }
 .q-app .algorithm-page button[aria-pressed="true"] { border-color: #9e82d8; color: var(--q-blue); background: var(--q-lavender-soft); }
 .q-app .algorithm-page button.q-button-primary { border-color: transparent; background: var(--q-lavender); color: var(--q-ink); }
-.q-app .algorithm-page button.q-button-primary:hover:not(:disabled) { background: #9877ef; border-color: transparent; }
+.q-app .algorithm-page button.q-button-primary:hover:not(:disabled) { background: var(--q-lavender-hover); border-color: transparent; }
 .q-app .algorithm-page button { border-radius: 10px; border-color: var(--q-line); }
 .q-app .algorithm-stage-overview { gap: 12px; }
 .q-app .algorithm-stage-overview li { background: var(--q-soft-blue); border: 1px solid var(--q-line); padding: 18px; border-radius: 16px; }

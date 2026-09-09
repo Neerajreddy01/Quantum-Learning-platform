@@ -6,6 +6,7 @@ import { templates } from '../templates';
 import { useStateTrace } from '../lab/useStateTrace';
 import Brand from './Brand';
 import SoftSurface from './SoftSurface';
+import { useEntrance } from '../app/useEntrance';
 import './public.css';
 
 const bell = templates.find(template => template.id === 'bell')!.request;
@@ -48,6 +49,7 @@ function OrbitDiagram() {
 
 export default function Home() {
   const auth = useAuth();
+  const heroEntrance = useEntrance<HTMLElement>('home');
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     document.title = 'Quantum Learning — A little curiosity. A quantum leap.';
@@ -63,7 +65,7 @@ export default function Home() {
     <a href="#main" className="q-skip">Skip to content</a>
     <header className="public-nav"><Brand /><nav aria-label="Public navigation"><a href="#approach">The approach</a><Link href="/learn">Learn</Link><Link href="/algorithms">Explore</Link></nav><div className="public-nav-actions"><Link className="public-login" href={auth.session ? '/account' : '/login'}>{auth.session ? 'Account' : 'Log in'}</Link><ActionLink href="/dashboard" secondary>Open workspace</ActionLink></div></header>
     <main id="main">
-      <section className="home-hero">
+      <section className="home-hero" ref={heroEntrance}>
         <div className="home-hero-copy"><p className="public-eyebrow"><span className="tiny-orbit" /> A LITTLE CURIOSITY. A QUANTUM LEAP.</p><h1>Big ideas.<br />Small qubits.<br /><span>Your move.</span></h1><p className="home-intro">Quantum computing clicks when you can play with it. Build a circuit, follow the state, and turn an abstract idea into an “aha.”</p><div className="home-hero-actions"><ActionLink href="/lab?workspace=free">Start building</ActionLink><a className="home-how" href="#approach"><span>↓</span> See how it works</a></div><p className="home-guest-note">Start curious. Stay as a guest. Save when you’re ready.</p></div>
         <BellExperiment />
       </section>
@@ -73,7 +75,7 @@ export default function Home() {
         <div className="approach-grid">
           <Link className="approach-card approach-state" href="/lab/states"><span className="card-index">01 / OBSERVE</span><OrbitDiagram /><div><h3>Give the invisible<br />a shape.</h3><p>Follow amplitudes, probabilities, and Bloch vectors as each gate changes the state.</p><span className="card-link">Enter State Explorer <Icon name="arrow" size={18} /></span></div></Link>
           <Link className="approach-card approach-build" href="/lab?workspace=free"><span className="card-index">02 / EXPERIMENT</span><div className="gate-composition" aria-hidden="true"><div><i /><b>H</b><i /><b>●</b><i /></div><div><i /><b>Rᵧ</b><i /><b>⊕</b><i /></div><span>ONE CHANGE. A NEW POSSIBILITY.</span></div><div><h3>Let your questions<br />become circuits.</h3><p>Place gates, adjust an angle, or write QASM. Run it on Qiskit Aer or PennyLane.</p><span className="card-link">Open Circuit Lab <Icon name="arrow" size={18} /></span></div></Link>
-          <Link className="approach-card approach-learn" href="/learn"><span className="card-index">03 / UNDERSTAND</span><div className="learning-composition"><span>THE FOUNDATIONS</span>{['Superposition', 'Measurement', 'Phase & interference', 'Entanglement'].map((lesson, i) => <div key={lesson}><small>0{i + 1}</small>{lesson}<span>↗</span></div>)}</div><div><h3>A small step.<br />A bigger picture.</h3><p>Make a prediction, test the idea, and check your intuition with guided activities.</p><span className="card-link">Find your first lesson <Icon name="arrow" size={18} /></span></div></Link>
+          <Link className="approach-card approach-learn" href="/learn"><span className="card-index">03 / UNDERSTAND</span><div className="learning-composition"><span>THE FOUNDATIONS</span>{['Measurement', 'Superposition', 'Phase & interference', 'Entanglement'].map((lesson, i) => <div key={lesson}><small>0{i + 1}</small>{lesson}<span>↗</span></div>)}</div><div><h3>A small step.<br />A bigger picture.</h3><p>Make a prediction, test the idea, and check your intuition with guided activities.</p><span className="card-link">Find your first lesson <Icon name="arrow" size={18} /></span></div></Link>
         </div>
       </section>
       <section className="home-algorithms public-section" data-reveal>

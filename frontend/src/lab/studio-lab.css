@@ -9,7 +9,7 @@
 .q-app .lab input, .q-app .lab select, .q-app .lab textarea { border-radius: 8px; border-color: #d3d9e3; }
 .q-app .lab .lab-toolbar { padding-block: 13px; gap: 10px 16px; }
 .q-app .lab .lab-toolbar h1 { font-size: 20px; letter-spacing: -.04em; }
-.q-app .lab .lab-eyebrow { color: #74707c; font-size: 9px; letter-spacing: .1em; }
+.q-app .lab .lab-eyebrow { color: var(--q-muted); font-size: 9px; letter-spacing: .1em; }
 .q-app .lab .lab-template-label { margin-left: 2px; }
 .q-app .lab .lab-toolbar-actions > button { padding-inline: 13px; }
 .q-app .lab .lab-toolbar-actions > .lab-primary { padding-inline: 19px; }
@@ -33,7 +33,7 @@
 .q-app .lab .lab-gate-palette { gap: 7px; }
 .q-app .lab .lab-gate-palette button { min-height: 63px; border-color: #e0e4ec; background: #f6f7fa; padding: 9px 4px; gap: 5px; }
 .q-app .lab .lab-gate-palette button > strong { font-family: var(--q-mono); font-size: 17px; font-weight: 550; }
-.q-app .lab .lab-gate-palette button > span { font-size: 9px; line-height: 1.35; color: #687180; }
+.q-app .lab .lab-gate-palette button > span { font-size: 9px; line-height: 1.35; color: var(--q-muted); }
 .q-app .lab .lab-gate-palette button[aria-pressed="true"] { border-color: #b59cd9; background: #e9defb; color: #573680; box-shadow: inset 0 0 0 1px #c4abe7; }
 .q-app .lab .lab-gate-palette button[aria-pressed="true"] > span { color: #614878; }
 .q-app .lab .lab-gate-palette button[data-gate-group="Multi-qubit"] { background: #eaf0f5; }
@@ -45,6 +45,7 @@
 .q-app .lab .workspace-modes button { border-color: transparent; border-radius: 100px; background: transparent; min-height: 35px; font-size: 11px; padding-inline: 15px; }
 .q-app .lab .workspace-modes button[aria-pressed="true"] { border-color: #e2dceb; background: #fff; color: var(--q-blue); box-shadow: 0 2px 5px #20283308; }
 .q-app .lab .circuit-canvas-header h2 { font-size: 23px; font-weight: 600; }
+.q-app .lab .circuit-initial-state { color: var(--q-muted); }
 .q-app .lab .circuit-instructions { font-size: 12px; }
 .q-app .lab .circuit-scroll { border-radius: 16px; border-color: #d6dce6; background: #fff; box-shadow: 0 5px 18px #20283303; padding-block: 15px 22px; }
 .q-app .lab .circuit-wire-labels { border-right-color: #e5e9ef; }
@@ -54,7 +55,7 @@
 .q-app .lab .circuit-gate { border-color: #b79cd8; background: #e6dafa; color: #5c397f; min-height: 36px; height: 36px; width: 36px; border-radius: 9px; }
 .q-app .lab .circuit-target, .q-app .lab .circuit-control { border-radius: 50%; }
 .q-app .lab .circuit-gate[aria-pressed="true"], .q-app .lab .circuit-gate[aria-pressed="true"]:hover { color: #fff; background: #6543b5; border-color: #6543b5; box-shadow: 0 0 0 4px #d9c8f1; }
-.q-app .lab .circuit-empty-cell { color: #a69ab9; border-color: #ded6e9; min-height: 36px; }
+.q-app .lab .circuit-empty-cell { color: var(--q-blue); border-color: #ded6e9; min-height: 36px; }
 .q-app .lab .circuit-empty-cell:hover:not(:disabled) { color: #6543b5; background: #ede4fa; border-color: #baa2db; }
 .q-app .lab .circuit-tool-badge { background: #ebe3f7; color: #6543b5; border-color: #d8cbe9; }
 .q-app .lab .circuit-caption { font-size: 10px; }
@@ -65,7 +66,7 @@
 .q-app .lab .lab-inspector button[type="submit"] { background: #e9defb; border-color: #cbbbdf; color: #543775; min-height: 40px; }
 .q-app .lab .lab-results-header h2 { font-size: 18px; }
 .q-app .lab .lab-results-empty { border-style: solid; border-color: #e0d9eb; padding: 22px 18px; border-radius: 16px; background: #f1ecf8; gap: 12px; }
-.q-app .lab .lab-empty-symbol { color: #9c80c5; font-size: 38px; line-height: 1; margin-block: 10px; }
+.q-app .lab .lab-empty-symbol { color: var(--q-blue); font-size: 38px; line-height: 1; margin-block: 10px; }
 .q-app .lab .lab-results-empty h3 { font-size: 14px; }
 .q-app .lab .lab-result-tabs { border-radius: 11px; background: #eef0f4; padding: 4px; }
 .q-app .lab .lab-result-tabs button { border-radius: 8px; font-size: 10px; }
@@ -91,7 +92,7 @@
 .q-app .lab .lab-layout[data-exploring="true"] .workspace-modes { padding: 4px; margin-bottom: 18px; }
 .q-app .lab .bloch-sphere { cursor: grab; touch-action: pan-y; user-select: none; }
 .q-app .lab .bloch-sphere:active { cursor: grabbing; }
-.q-app .lab .bloch-drag-hint { color: #82738f; text-align: center; font-size: 9px; margin-top: -14px; }
+.q-app .lab .bloch-drag-hint { color: var(--q-muted); text-align: center; font-size: 9px; margin-top: -14px; }
 .q-app .lab .bloch-values { border-block: 0; background: #f1edf7; padding: 15px; border-radius: 12px; font-size: 11px; }
 .q-app .lab .bloch-values > div { gap: 5px; }
 .amplitude-component { position: relative; display: block; min-width: 65px; isolation: isolate; padding: 3px 5px; font-variant-numeric: tabular-nums; }

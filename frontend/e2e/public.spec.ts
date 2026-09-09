@@ -67,3 +67,35 @@ test('homepage trace failure offers a retry and never displays invented probabil
   await expect(page.locator('.bell-output')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Run Bell experiment', exact: true })).toBeEnabled();
 });
+
+test('pointer mesh rests when idle, offscreen and reduced motion is enabled', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.addInitScript(() => {
+    let frames = 0;
+    Object.defineProperty(window, '__meshFrames', { get: () => frames });
+    const original = CanvasRenderingContext2D.prototype.clearRect;
+    CanvasRenderingContext2D.prototype.clearRect = function (...args) {
+      if (this.canvas.classList.contains('soft-surface')) frames++;
+      return original.apply(this, args);
+    };
+  });
+  const frames = () => page.evaluate(() => Reflect.get(window, '__meshFrames') as number);
+  await page.goto('/'); await expect(page.locator('.soft-surface')).toBeVisible();
+  await expect.poll(frames).toBeGreaterThan(0);
+  // ResizeObserver and IntersectionObserver can each request an initial draw.
+  // Wait for initialization to settle before measuring steady-state work.
+  await expect(async () => { const at = await frames(); await page.waitForTimeout(250); expect(await frames()).toBe(at); }).toPass({ timeout: 5000 });
+  const initial = await frames(); await page.waitForTimeout(250); expect(await frames()).toBe(initial);
+  const region = (await page.locator('.home-experiment').boundingBox())!;
+  const image = () => page.locator('canvas.soft-surface').evaluate((node: HTMLCanvasElement) => node.toDataURL());
+  const before = await image();
+  await page.mouse.move(region.x + region.width * .18, region.y + region.height * .58);
+  await expect.poll(frames).toBeGreaterThan(initial + 2); expect(await image()).not.toBe(before);
+  await page.mouse.move(2, 2);
+  await expect(async () => { const at = await frames(); await page.waitForTimeout(250); expect(await frames()).toBe(at); }).toPass({ timeout: 5000 });
+  await page.mouse.move(region.x + 30, region.y + 150); await page.locator('.public-footer').scrollIntoViewIfNeeded(); await page.waitForTimeout(250);
+  const offscreen = await frames(); await page.waitForTimeout(250); expect(await frames()).toBe(offscreen);
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(250);
+  const reduced = await frames(); await page.mouse.move(region.x + 40, region.y + 200); await page.waitForTimeout(250); expect(await frames()).toBe(reduced);
+  expect(await page.evaluate(() => document.getAnimations().filter(animation => animation.playState === 'running').length)).toBe(0);
+});

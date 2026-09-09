@@ -6,12 +6,12 @@
 - Preserved checkpoint: `cbb2ee82346b93c24afccd91fbbeff41860d210a` (`stable-auth-progress`). Parent quantum checkpoint: `0e8c47e`.
 - UI branch: `feat/ui-polish-sih-2026`, created directly from the verified auth checkpoint. No merge to main, reset, clean, rebase, or push.
 - Auth commit includes migration `202609090003_account_progress.sql`. Auth/persistence source, ownership contracts and RLS remain in scope for preservation.
-- Ignore checks cover backend/frontend `.env`, `.env.local`, `.venv`, `node_modules`, `dist`, and test results. Tracked-path inspection found only `.env.example` templates. Credential-pattern scan of tracked files found no matching private keys or secret tokens; no values printed.
+- Ignore checks cover backend/frontend `.env`, `.env.local`, `.venv`, `node_modules`, `dist`, and test results. Tracked environment paths contain only `.env.example` templates. Final credential-pattern review identified the pre-existing explicit local test credential marker in `backend/tests/account_double.py`; no private-key headers or newly introduced production credentials were identified. No credential values printed or changed.
 - Existing local frontend on 5173 and API on 8000 both return HTTP 200. Backend uses `app.main:create_app --factory`; unchanged.
 
 ## Audit and implementation sequence
 
-React 19 + TypeScript + Vite; React lazy routes and a custom History API router. Shared `design-system.css` supplies the shell, while feature styles independently cover the Lab, lessons, algorithms, challenges, account and tutor. No animation or component framework dependencies. Existing native SVG Bloch projection, real trace validation, circuit editor history/drafts and isolated Supabase account APIs are retained.
+React 19 + TypeScript + Vite; React lazy routes and a custom History API router. Shared `design-system.css` supplies the shell, while feature styles independently cover the Lab, lessons, algorithms, challenges, account and tutor. The baseline had no animation or component framework dependencies; the final motion slice adds only Framer Motion's compact native-animation entry point. Existing native SVG Bloch projection, real trace validation, circuit editor history/drafts and isolated Supabase account APIs are retained.
 
 1. Shared tokens and public/workspace route separation.
 2. Public homepage, spring membrane, real Bell trace; standalone authentication.
@@ -41,11 +41,11 @@ Cool editorial learning studio: charcoal typography, off-white canvas, pale blue
 | Pale surface | `#E6EBF3` |
 | Borders | `#DCE3EB` |
 | Lavender actions | `#A88BFA` with charcoal text |
-| Lavender hover | `#9877EF` |
+| Lavender hover | `#9D7DF0` |
 | Accessible accent text/focus | `#6543B5` |
 | Lavender wash | `#EEE8FB` |
 
-Typography: local Avenir Next/Avenir with system sans fallback, no external font dependency; monospace for code and basis states. Public hero scales 58–102px; editorial headings 33–68px; body hierarchy 13–16px. Radii 10/20/28px plus pills. Shared spacing uses 4/8/12/16/24/32/48px; public sections use larger responsive rhythm. Mobile form inputs use 16px to avoid iOS zoom.
+Typography: local Avenir Next/Avenir with system sans fallback, no external font dependency; monospace for code and basis states. Public hero scales 49–102px; editorial headings 33–68px; body hierarchy 13–16px, with smaller supporting metadata. Radii 10/20/28px plus pills. Shared spacing uses 4/8/12/16/24/32/48px; public sections use larger responsive rhythm. Mobile form inputs use 16px to avoid iOS zoom.
 
 ## Implementation and verification log
 
@@ -67,8 +67,6 @@ Typography: local Avenir Next/Avenir with system sans fallback, no external font
 - Screenshots: `/tmp/qlp-home-1440.png`, `/tmp/qlp-home-full-1440.png`, `/tmp/qlp-login-1440.png`, `/tmp/qlp-home-390.png`, `/tmp/qlp-login-390.png`, `/tmp/qlp-home-320.png`, `/tmp/qlp-signup-320.png`. Later reviewed corrections supersede initial captures.
 - React quality review: independent canvas animation loop with cleanup, passive pointer listeners, no per-frame React state, lazy public route, existing cancellation-safe trace hook, no new packages.
 
-Further screenshot, test, changed-file and limitation records are added as each slice is verified.
-
 ### Slice 2: Lab and state exploration
 
 - Search by gate symbol, name or family; result count and clear action; contextual gate description. All 16 operations, parameters and disabled-qubit requirements preserved.
@@ -88,3 +86,61 @@ Further screenshot, test, changed-file and limitation records are added as each 
 - Build/TypeScript passed. Initial browser run: 40 passed, 3 tests needed the new parent theory disclosure opened before nested math. Updated interaction and added real numeric scrubber assertions. Full rerun: **43/43 passed**, including Qiskit/PennyLane optimization, cancellation, late responses, tiny budgets, invariance, circuit handoff, server outages and expanded mobile details.
 - All four module initial views plus catalog captured at 1440/390/320px with no document overflow or page exceptions. All four algorithms also executed through the actual local API for result review.
 - Inspected `/tmp/qlp-algorithm-catalog-1440.png`, `/tmp/qlp-algorithm-deutsch-jozsa-1440.png`, `/tmp/qlp-algorithm-vqe-1440.png`, `/tmp/qlp-algorithm-grover-390.png`, `/tmp/qlp-algorithm-qaoa-320.png`, `/tmp/qlp-algorithm-deutsch-jozsa-result-1440.png` and `/tmp/qlp-convergence-1440.png`.
+
+### Slice 4: the learning workspace
+
+- Dashboard greets signed-in learners with their actual stored profile name. A read-only, abortable summary validates the expected owner and displays the three most recent saved circuits. Guest, empty, loading, error and retry states remain distinct. Account-keyed mounting prevents one user's summary from appearing for another.
+- Next lessons and curriculum progress still derive from existing session evidence. New milestone and activity panels derive from actual completed activities, server-graded challenge records, and saved-circuit update timestamps. No new analytics storage, invented dates, streaks, XP or fictional achievements.
+- Curriculum roadmap, all four lesson layouts, assessment choices, completion feedback, challenge catalog/workspace and progress records share the studio surface and typography system. Mobile lesson sections form a keyboard-accessible horizontal navigator; the scientific content and completion rules are unchanged.
+- Account profile, circuit library, version/date metadata, save/refresh states, pagination and deletion confirmation are fully styled. Existing auth calls, ownership checks, immutable progress import, conflict behavior, draft isolation and RLS are unchanged.
+- Tutor drawer has a clearer context summary, suggested questions, message hierarchy, verified-fact/circuit suggestion presentation and mobile composer. Availability copy explicitly identifies the provider requirement. No paid provider, fabricated response or simulated reasoning added.
+- Initial workspace browser run: **93 passed / 6 failed**. All six failures exposed one genuine mobile lesson grid-width regression introduced by the horizontal navigator. Added `min-width: 0` and a bounded width; actual 320/390px renders verified. Targeted rerun: **16/16 passed**, including all six affected route/keyboard checks, complete mobile lesson journeys, homepage/trace states and account-library retry.
+- Account tests now verify real profile names, actual saved-circuit links, library retry and cross-owner isolation at 1440/390/320px. A milestone test requires an actual server-graded challenge completion before awarding the corresponding milestone.
+- Reviewed desktop dashboard, progress and challenges, mobile curriculum/lesson and tutor captures: `/tmp/qlp-workspace-dashboard-1440.png`, `/tmp/qlp-workspace-progress-1440.png`, `/tmp/qlp-workspace-challenges-1440.png`, `/tmp/qlp-final-learn-390.png`, `/tmp/qlp-lesson-mobile-final-320.png`, `/tmp/qlp-tutor-390.png`. Correct Bell challenge: `/tmp/qlp-refined-challenges-bell-390.png`.
+- Filled-account captures are generated by the `personal dashboard and account library use owner data` tests under ignored `frontend/test-results/`, including `account-1440.png` and `personal-dashboard-320.png`. These use local service-double accounts, not hosted customer data.
+
+### Slice 5: restrained motion, consistency and visual QA
+
+- Added pinned `framer-motion@13.2.0`, using `framer-motion/mini` for short 320ms native Web Animations API entrances. Official Motion React documentation on LazyMotion/reduced motion and the installed package exports/types were inspected. No component framework migration. Installation audit reported **0 vulnerabilities**.
+- Shared `useEntrance` animates the existing route container without keying/remounting the scientific workspace; cleanup stops animations and removes inline styles. Respects initial and changing reduced-motion preferences. Hero and auth use the same hook. Lesson completion and grouped scroll reveals are brief, one-shot feedback.
+- Shared original `QuantumMark` unifies the public brand and application sidebar. The auth visual reuses the existing bounded canvas membrane; inputs and text remain independent of deformation.
+- Added browser instrumentation for the membrane: it changes geometry near the pointer, settles, and stops rendering while idle, offscreen or under reduced motion. Manual local samples recorded **0 idle frames, 22 pointer-response frames, 0 settled frames, 0 offscreen frames, 0 reduced-motion frames** across the sampled intervals; no DOM animations remained running after settling. This is a behavior check, not a cross-device GPU benchmark.
+- Reviewed 1440px desktop, 768px tablet, 390px mobile and 320px narrow layouts. Final 28-screen capture sweep of Home/Login/Dashboard/Lab/Learn/Algorithms/Progress reported **no document overflow and no page exceptions**. Inspected final home/dashboard desktop, auth/Lab/algorithm tablet, and home/curriculum mobile captures.
+- A rendered computed-color spot check identified faint supporting labels and circuit placement symbols; these were darkened. Real State Explorer and all four algorithm result screens were also checked: the Bloch camera hint was darkened, and the primary hover surface refined to `#9D7DF0` for **4.69:1** contrast with ink. Also fixed a 320px math-symbol line break. This complements keyboard and reduced-motion tests; it is not a complete WCAG conformance certification.
+- Final representative screenshots are `/tmp/qlp-final-{home,login,dashboard,lab,learn,algorithms,progress}-{1440,768,390,320}.png`. They are local review artifacts, intentionally not committed. Earlier screenshots may predate minor final contrast refinements.
+- TypeScript and production build passed after the motion/test additions. Main bundle: **390.78 kB / 115.86 kB gzip**, versus 382.55 / 112.87 kB before Motion. Feature routes remain lazy; no remote fonts or WebGL dependency.
+
+## Changed files
+
+Paths below are relative to the repository; no backend, migration, policy or environment file was modified.
+
+- Documentation: `docs/UI_UX_POLISH.md`.
+- Entry/metadata/dependencies: `frontend/index.html`, `frontend/public/favicon.svg`, `frontend/package.json`, `frontend/package-lock.json`, `frontend/src/App.tsx`.
+- Shared workspace: `frontend/src/app/{AppShell.tsx,Pages.tsx,QuantumVisual.tsx,QuantumMark.tsx,LearningActivity.tsx,useEntrance.ts,design-system.css,studio.css,studio-learning.css}`.
+- Public experience: `frontend/src/public/{Brand.tsx,Home.tsx,SoftSurface.tsx,public.css}`.
+- Auth/account presentation: `frontend/src/auth/{AuthPages.tsx,auth-pages.css,AccountPage.tsx,AccountProgressPanel.tsx,useAccountOverview.ts}`.
+- Scientific workspace: `frontend/src/lab/{CircuitLab.tsx,GatePanel.tsx,StateExplorer.tsx,QuantumStateViews.tsx,BlochSphere.tsx,lab.css,studio-lab.css}`.
+- Algorithm studios: `frontend/src/algorithms/{Algorithms.tsx,AlgorithmLesson.tsx,VariationalMotif.tsx,studio-algorithms.css}`, `frontend/src/variational/{Variational.tsx,VariationalResults.tsx}`.
+- Tutor presentation: `frontend/src/tutor/{TutorPanel.tsx,TutorProvider.tsx,tutor.css}`.
+- Browser coverage: `frontend/e2e/{accounts,algorithms,app-shell,challenges,foundations,public,state-explorer,variational}.spec.ts`.
+
+## Final regression
+
+- Production build includes `tsc --noEmit`; passed.
+- Built-asset preview on local port 5175: **12 direct routes loaded without page exceptions or overflow**. Real homepage Bell trace returned 50/0/0/50 percent in canonical basis order. Narrow-screen ket remains on one line. Screenshot: `/tmp/qlp-production-bell-1440.png`.
+- Chromium touch emulation at 390px: tap-only Bell execution and trace steps, tap navigation to Lab, and native page scrolling passed. This supplements viewport/keyboard tests, not physical-device testing.
+- Initial complete browser run: **226 passed / 1 failed**. The new membrane test sampled before the second asynchronous initialization draw, rather than after settling. It now explicitly waits for a stable initialization interval, then independently asserts idle work, pointer response, spring settling, offscreen suspension and reduced motion. **Five consecutive repetitions passed** after correction; no application change was needed for this timing issue.
+- Complete browser suite: in progress; final result recorded before delivery.
+- Backend: `.venv/bin/python -m pytest -q` — **2,148 passed in 54.66s**.
+- Local database/RLS tests: `node --test tests/database.test.mjs tests/account-progress.test.mjs` — **14 passed**, including owner isolation, anonymous denial, canonical Bell persistence, immutable retries and migration rollback behavior.
+
+## Demo readiness and remaining limits
+
+- Local preview: `http://127.0.0.1:5173/`. Homepage → Run Bell experiment → Start building → State Explorer is the shortest scientific demo. Algorithms, four foundation lessons and eight challenges remain available to guests.
+- If services need restarting, run `npm run dev -- --host 127.0.0.1 --port 5173` from `frontend`; from `backend`, use `.venv/bin/python -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000 --reload`. Never use `app.main:app`.
+- Existing environment configuration is untouched. Confirm hosted auth/email callbacks with the owner's own account before a hosted presentation; local SDK/service-double tests do not prove hosted Supabase configuration. No hosted account data was changed for this milestone.
+- Live paid AI remains disabled/unavailable. No unconfigured Google/GitHub buttons were added. The contextual drawer, learning activities and circuit suggestions retain their existing contracts.
+- Numerical results remain local ideal simulations, not hardware execution. Trace motion steps between real snapshots; the ornamental membrane and marked conceptual illustrations are not simulation output.
+- Saved account records and session-local activity remain explicitly separate; dashboard milestones reflect this tab's evidence and do not silently import account progress.
+- Visual checks used installed Chromium on this machine. No Safari/Firefox, physical-device, assistive-technology or full GPU benchmark claim. Keyboard, focus, touch-friendly controls and reduced-motion paths were exercised where documented.
+- No deployment or push performed; branch target must be confirmed before publishing. Main is untouched. Review artifacts and test/build outputs remain ignored or under `/tmp`.

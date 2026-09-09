@@ -3,6 +3,8 @@ import { Link, navigate } from '../app/navigation';
 import { useAuth } from './AuthProvider';
 import Brand from '../public/Brand';
 import { Icon } from '../app/ui';
+import { useEntrance } from '../app/useEntrance';
+import SoftSurface from '../public/SoftSurface';
 import '../public/public.css';
 import './auth-pages.css';
 import './account.css';
@@ -10,13 +12,14 @@ import './account.css';
 export function RequireAccount({ children }: { children: ReactNode }) {
   const auth = useAuth();
   if (auth.loading) return <main className="q-page"><p role="status">Restoring account session…</p></main>;
-  if (!auth.session) return <main className="q-page account-panel"><h1>Sign in to save your work</h1><p>Lessons, Circuit Lab and algorithms stay open to guests. An account is only needed for personal saved data.</p>
-    {auth.error && <p role="alert">{auth.error}</p>}<Link className="q-button q-button-primary" href="/login">Log in</Link> <Link href="/signup">Create account</Link><p><Link href="/lab">Continue as guest</Link></p></main>;
+  if (!auth.session) return <main className="q-page account-panel account-guest"><span className="account-guest-mark" aria-hidden="true">|ψ⟩</span><p className="q-eyebrow">A PLACE FOR THE IDEAS YOU KEEP</p><h1>Sign in to save your work</h1><p>Lessons, Circuit Lab and algorithms stay open to guests. An account is only needed for personal saved data.</p>
+    {auth.error && <p role="alert">{auth.error}</p>}<div className="account-actions"><Link className="q-button q-button-primary" href="/login">Log in</Link><Link className="q-button q-button-secondary" href="/signup">Create account</Link></div><p><Link className="q-text-link" href="/lab">Continue as guest</Link></p></main>;
   return children;
 }
 
 export default function AuthPage({ signup = false }: { signup?: boolean }) {
   const auth = useAuth();
+  const formEntrance = useEntrance<HTMLElement>(signup ? 'signup' : 'login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [pending, setPending] = useState(false);
@@ -45,11 +48,11 @@ export default function AuthPage({ signup = false }: { signup?: boolean }) {
   }
   return <div className="q-public auth-page"><a href="#auth-form" className="q-skip">Skip to form</a>
     <aside className="auth-story" aria-label="Welcome to Quantum Learning"><Brand /><div className="auth-story-copy"><p className="public-eyebrow">A SPACE FOR YOUR NEXT DISCOVERY</p><h2>A little curiosity.<br />A whole new<br /><span>way to think.</span></h2><p>Your circuits. Your questions. Your next “aha.”<br />Keep them all in one place.</p></div>
-      <div className="auth-visual" aria-label="Concept illustration: the Hadamard gate maps zero to an equal-amplitude superposition"><div className="auth-orbit"><span className="auth-orbit-top">|0⟩</span><i /><i /><i /><b>H</b><span className="auth-orbit-bottom">(|0⟩ + |1⟩) / √2</span></div><span className="auth-visual-caption">ONE SMALL GATE. A NEW PERSPECTIVE.</span></div>
+      <div className="auth-visual" aria-label="Concept illustration: the Hadamard gate maps zero to an equal-amplitude superposition"><SoftSurface /><div className="auth-orbit"><span className="auth-orbit-top">|0⟩</span><i /><i /><i /><b>H</b><span className="auth-orbit-bottom">(|0⟩ + |1⟩) / √2</span></div><span className="auth-visual-caption">ONE SMALL GATE. A NEW PERSPECTIVE.</span></div>
       <div className="auth-story-footer"><span>QUANTUM LEARNING</span><span>LEARN BY MAKING ↗</span></div>
     </aside>
     <div className="auth-form-side"><header className="auth-mobile-brand"><Brand /></header><Link className="auth-back" href="/"><span aria-hidden="true">←</span> Back to home</Link>
-      <main className="auth-form-wrap" id="auth-form"><p className="public-eyebrow">{signup ? 'MAKE ROOM FOR YOUR IDEAS' : 'WELCOME BACK, EXPLORER'}</p><h1>{signup ? 'Create your account' : 'Log in'}</h1><p className="auth-intro">{signup ? 'A home for your experiments and the things you discover along the way.' : 'Pick up your experiments. Keep the good questions coming.'}</p>
+      <main className="auth-form-wrap" id="auth-form" ref={formEntrance}><p className="public-eyebrow">{signup ? 'MAKE ROOM FOR YOUR IDEAS' : 'WELCOME BACK, EXPLORER'}</p><h1>{signup ? 'Create your account' : 'Log in'}</h1><p className="auth-intro">{signup ? 'A home for your experiments and the things you discover along the way.' : 'Pick up your experiments. Keep the good questions coming.'}</p>
         {auth.session ? <div className="public-message public-success"><p>You are signed in.</p><Link href="/account">Open your account <span aria-hidden="true">→</span></Link></div> : <>
           {!auth.client && !auth.loading && <p className="public-message" role="status">{auth.error ?? 'Accounts are not configured on this server yet. Guest exploration is available.'}</p>}
           <form className="auth-form" onSubmit={event => { event.preventDefault(); void submit(); }} aria-busy={pending}>

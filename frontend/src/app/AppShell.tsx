@@ -4,6 +4,8 @@ import { Icon, type IconName } from './ui';
 import { foundations, isFoundationId } from '../lesson/foundations/content';
 import { TutorLauncher } from '../tutor/TutorProvider';
 import { useAuth } from '../auth/AuthProvider';
+import QuantumMark from './QuantumMark';
+import { useEntrance } from './useEntrance';
 
 const items: { href: string; label: string; icon: IconName; upcoming?: boolean }[] = [
   { href: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
@@ -21,7 +23,7 @@ function Navigation({ path, onNavigate }: { path: string; onNavigate?: () => voi
   </Link>)}</nav>;
 }
 function Brand() {
-  return <Link href="/" className="q-brand" aria-label="Quantum Learning home"><span className="q-brand-symbol">q<span>·</span></span><span className="q-brand-word">quantum<small>LEARNING PLATFORM</small></span></Link>;
+  return <Link href="/" className="q-brand" aria-label="Quantum Learning home"><span className="q-brand-symbol"><QuantumMark /></span><span className="q-brand-word">quantum<small>LEARNING PLATFORM</small></span></Link>;
 }
 function initialCollapsed() {
   try { return localStorage.getItem('qlp-navigation-collapsed') === 'true'; } catch { return false; }
@@ -33,7 +35,7 @@ export default function AppShell({ path, children }: { path: string; children: R
   const [expanded, setExpanded] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const content = useRef<HTMLDivElement>(null);
+  const content = useEntrance<HTMLDivElement>(path);
   const lessonId = path.slice('/learn/'.length);
   const title = path === '/account' ? 'Account' : path === '/login' ? 'Log in' : path === '/signup' ? 'Create account' : path === '/algorithms/vqe' ? 'VQE' : path === '/algorithms/qaoa' ? 'QAOA' : path === '/algorithms/deutsch-jozsa' ? 'Deutsch–Jozsa' : path === '/algorithms/grover' ? 'Grover’s search' : path.startsWith('/challenges/') ? 'Challenge workspace' : path.startsWith('/learn/') && isFoundationId(lessonId) ? foundations[lessonId].title : path === '/learn/superposition' ? 'Superposition & the Hadamard gate' : path === '/lab/states' ? 'State Explorer' : items.find((item) => item.href === path)?.label ?? (path === '/dashboard' ? 'Dashboard' : 'Page not found');
   useEffect(() => {

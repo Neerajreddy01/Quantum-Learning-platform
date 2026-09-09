@@ -99,6 +99,7 @@ export default function TutorPanel({ context, open, onClose }: { context: TutorC
   }}>
     <header className="tutor-header"><div className="tutor-mark" aria-hidden="true">✦</div><div><h2 id="tutor-title">AI Tutor</h2><p>A little clarity, one question at a time.</p></div><button className="q-icon-button" aria-label="Close AI Tutor" onClick={onClose}>×</button></header>
     <div className="tutor-context"><span>DISCUSSING</span><p data-testid="tutor-context">{context.label}</p></div>
+    <p className="tutor-availability">Live replies require an enabled AI provider. Lessons and circuit tools work independently.</p>
     <div className="tutor-conversation" ref={scroll}>
       {!turns.length && <section className="tutor-welcome"><span className="tutor-welcome-symbol" aria-hidden="true">|ψ⟩</span><h3>Let’s make quantum feel understandable.</h3><p>Ask in your own words. We can unpack an idea, follow a gate’s effect, or plan your next circuit together.</p><p className="tutor-small">Circuit facts are checked with Qiskit. AI explanations can make mistakes; use the verified facts to check numerical claims.</p><div className="tutor-prompts">{questions.map((q) => <button key={q} onClick={() => ask(q)} disabled={loading}>{q}<span aria-hidden="true">↗</span></button>)}</div></section>}
       <div role="log" aria-label="Tutor conversation" aria-live="polite" aria-relevant="additions text">{turns.map((turn) => <article className="tutor-turn" key={turn.id}>

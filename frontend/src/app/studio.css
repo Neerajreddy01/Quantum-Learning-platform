@@ -40,13 +40,14 @@ body { margin: 0; background: var(--q-paper); }
 .q-app .q-curriculum-banner p, .q-app .q-banner-fact span { color: #5e5272; }
 .q-app .q-curriculum-banner .q-badge { color: #5b3e8a; background: #f4effc; }
 .q-app .q-foundation-mark { color: #6f50a4; border-color: #cbbddf; }
-.q-app .q-foundation-mark > span { color: #947bb8; }
+.q-app .q-foundation-mark > span { color: var(--q-blue); }
 .q-app .q-lesson-card[data-available="true"] { border-color: var(--q-line); box-shadow: var(--q-shadow); }
 .q-app .q-lesson-card { border-radius: 20px; }
 .q-app .q-lesson-index > div { color: var(--q-blue); background: var(--q-lavender-soft); }
 .q-app .q-segmented { border-radius: 100px; }
 .q-app .q-segmented button { border-radius: 100px; }
 .q-app .q-text-link { color: var(--q-blue); }
+.q-app :is(.q-breadcrumb, .q-session-label, .q-dashboard-intro > span, .q-progress-numbers strong small, .q-tool-foot, .q-page-footer, .q-segmented button span, .q-lesson-index > span, .q-outcomes > span, .q-lesson-action small, .q-section-records li > span:first-child) { color: var(--q-muted); }
 .q-app .q-button:active, .q-public .q-button:active { transform: translateY(1px); }
 .q-app .q-button:disabled, .q-public .q-button:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
 @media (max-width: 760px) {

@@ -6,6 +6,7 @@ import { isFoundationId } from './lesson/foundations/content';
 import './app/design-system.css';
 import './app/studio.css';
 import './lab/studio-lab.css';
+import './app/studio-learning.css';
 import { TutorProvider } from './tutor/TutorProvider';
 import { algorithmWorkspace } from './algorithms/workspace';
 import { variationalWorkspace } from './variational/workspace';

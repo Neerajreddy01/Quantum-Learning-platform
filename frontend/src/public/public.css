@@ -30,7 +30,7 @@
 .home-guest-note { color: var(--q-muted); font-size: 10px; margin-top: 20px !important; }
 .home-experiment { min-width: 0; position: relative; display: grid; align-items: center; justify-items: center; min-height: 625px; padding: 38px 24px 50px; isolation: isolate; }
 .soft-surface { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
-.field-label { position: absolute; top: 14px; right: 40px; color: #7d6e91; font: 8px var(--q-mono); letter-spacing: .15em; }
+.field-label { position: absolute; top: 14px; right: 40px; color: #6c5d80; font: 8px var(--q-mono); letter-spacing: .15em; }
 .experiment-window { width: 100%; max-width: 434px; padding: 21px 23px 18px; background: #ffffffed; border: 1px solid #fff; border-radius: 24px; box-shadow: 0 26px 70px #57466c18, 0 2px 6px #20283308; transform: rotate(-3deg); transition: transform .6s cubic-bezier(.2,.7,.2,1); }
 .experiment-window:focus-within, .experiment-window:hover { transform: rotate(0); }
 .experiment-window > header { display: flex; align-items: center; gap: 8px; font: 10px var(--q-mono); color: var(--q-muted); padding-bottom: 18px; border-bottom: 1px solid #edf0f4; }
@@ -43,7 +43,7 @@
 .bell-gate { opacity: .8; transition: opacity .3s; }
 .bell-gate[data-active="true"] { opacity: 1; filter: drop-shadow(0 0 5px #a88bfa88); }
 .bell-preview { display: flex; align-items: center; gap: 16px; padding: 19px; background: var(--q-soft-blue); border-radius: 14px; margin-block: 12px 18px; }
-.bell-preview > span { font: 36px Georgia, serif; color: #695286; }
+.bell-preview > span { font: 36px Georgia, serif; color: #695286; flex-shrink: 0; white-space: nowrap; }
 .bell-preview > p { color: #596273; font-size: 11px; line-height: 1.8; }
 .bell-run { width: 100%; }
 .experiment-footnote { text-align: center; font-size: 8px; color: var(--q-muted); margin-top: 12px !important; }
@@ -89,10 +89,10 @@
 .gate-composition > div:first-child b:first-of-type { background: var(--q-lavender); border-color: #a088ce; }
 .gate-composition > span { text-align: center; font-size: 7px; color: #677383; letter-spacing: .07em; margin-top: 24px; }
 .learning-composition { height: 240px; display: flex; flex-direction: column; justify-content: center; }
-.learning-composition > span { font-size: 7px; letter-spacing: .1em; color: #6c7480; margin-bottom: 12px; }
+.learning-composition > span { font-size: 7px; letter-spacing: .1em; color: var(--q-muted); margin-bottom: 12px; }
 .learning-composition > div { display: flex; align-items: center; gap: 12px; padding: 10px 0; font-size: 11px; border-bottom: 1px solid #d8dde5; }
-.learning-composition small { font: 8px var(--q-mono); color: #7a7187; }
-.learning-composition > div > span { margin-left: auto; color: #8a749f; }
+.learning-composition small { font: 8px var(--q-mono); color: #695c79; }
+.learning-composition > div > span { margin-left: auto; color: #695c79; }
 .home-algorithms { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 85px; padding-top: 25px; }
 .algorithm-art { padding: 28px; border-radius: 28px; background: #e6ebf2; min-width: 0; }
 .algorithm-art-top { display: flex; justify-content: space-between; gap: 16px; font: 8px var(--q-mono); color: #5f6979; }
@@ -116,7 +116,7 @@
 .guided-equation > span { font: 36px Georgia, serif; }
 .guided-equation i { flex: 1; height: 1px; background: #725a9c; }
 .guided-equation b { width: 68px; height: 68px; display: grid; place-items: center; background: #cbb6fc; border: 1px solid #9577c5; border-radius: 18px; font-size: 33px; font-weight: 500; }
-.guided-equation small { position: absolute; bottom: 0; inset-inline: 0; text-align: center; font: 8px var(--q-mono); color: #58416f; letter-spacing: .1em; }
+.guided-equation small { position: absolute; bottom: 0; inset-inline: 0; text-align: center; font: 8px var(--q-mono); color: #453853; letter-spacing: .1em; }
 .home-support { display: grid; grid-template-columns: 1fr 1fr; gap: 100px; }
 .home-support h2 { margin-top: 18px; }
 .home-support h3 { font-size: 24px; letter-spacing: -.03em; }

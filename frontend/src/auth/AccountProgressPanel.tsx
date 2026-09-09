@@ -51,12 +51,12 @@ function ProgressContent({ userId }: { userId: string }) {
   }
   const best = new Map<string, number>();
   for (const attempt of result?.attempts ?? []) best.set(attempt.challengeId, Math.max(best.get(attempt.challengeId) ?? 0, attempt.score));
-  return <section className="account-record" aria-label="Account learning record"><h2>Account learning record</h2>
+  return <section className="account-record" aria-label="Account learning record"><p className="q-eyebrow">SAVED WITH YOUR PERMISSION</p><h2>Account learning record</h2>
     <p>Saving adds completed lessons and the best/latest verified challenge snapshots from this tab to <strong>{auth.session?.user.email}</strong>. Existing account records are never replaced. Nothing is imported automatically.</p>
     <p>{completed.length} completed lessons and {grades.length} challenge snapshots available in this tab. Lesson completions are self-reported; challenge scores are recomputed by the server.</p>
     <button className="q-button q-button-secondary" disabled={pending || !auth.storageConfigured || (!completed.length && !grades.length)} onClick={() => void save()}>{pending ? 'Saving learning record…' : 'Add this tab’s progress to account'}</button>
     {(error || loadError) && <p role="alert">{error || loadError}</p>}{notice && <p role="status">{notice}</p>}
-    <button disabled={pending} onClick={() => setRevision(v => v + 1)}>Refresh account progress</button>
+    <button className="q-button q-button-secondary" disabled={pending} onClick={() => setRevision(v => v + 1)}>Refresh account progress</button>
     {result ? <><p>{result.lessons.length} saved lesson completions · {result.attempts.length} saved challenge attempts</p>
       <ul>{result.lessons.map(l => <li key={l.lessonId}>{lessons.find(item => item.id === l.lessonId)?.title ?? l.lessonId} — completed (self-reported)</li>)}
         {[...best].map(([id, score]) => <li key={id}>{id} — best server-graded score {score}/100</li>)}</ul></> : !error && <p role="status">Loading account learning record…</p>}
@@ -66,5 +66,5 @@ function ProgressContent({ userId }: { userId: string }) {
 export default function AccountProgressPanel() {
   const auth = useAuth();
   return auth.session ? <ProgressContent key={auth.session.user.id} userId={auth.session.user.id} />
-    : <section className="account-record"><h2>Keep a learning record</h2><p>Your current progress is local to this tab. <Link href="/login">Log in</Link> to explicitly save completed lessons and verified challenge attempts.</p></section>;
+    : <section className="account-record"><p className="q-eyebrow">YOUR DISCOVERIES, KEPT TOGETHER</p><h2>Keep a learning record</h2><p>Your current progress is local to this tab. <Link href="/login">Log in</Link> to explicitly save completed lessons and verified challenge attempts.</p></section>;
 }

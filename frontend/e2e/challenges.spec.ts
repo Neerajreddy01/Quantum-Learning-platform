@@ -271,3 +271,15 @@ test('blocked session storage retains challenge evidence and draft through app n
   await expect(button(page, 'Select X gate at step 1')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Target achieved' })).toBeVisible();
 });
+
+test('dashboard milestone and timeline require an actual graded challenge completion', async ({ page }) => {
+  await page.goto('/dashboard');
+  const milestones = page.getByRole('region', { name: 'Learning milestones', exact: true });
+  await expect(milestones.getByText('Achieved', { exact: true })).toHaveCount(0);
+  await page.goto('/challenges/flip'); await add(page, 'X', 1); await submit(page);
+  await page.goto('/dashboard');
+  await expect(milestones.getByText('Achieved', { exact: true })).toHaveCount(1);
+  const activity = page.getByRole('region', { name: 'Recent quantum activity', exact: true });
+  await expect(activity.getByRole('link', { name: 'A change of bit', exact: true })).toBeVisible();
+  await expect(activity.locator('time')).toHaveAttribute('datetime', /\d{4}-\d{2}-\d{2}T/);
+});

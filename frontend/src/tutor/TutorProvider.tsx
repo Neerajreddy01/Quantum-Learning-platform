@@ -37,7 +37,7 @@ export function TutorProvider({ path, children }: { path: string; children: Reac
 
 export function TutorLauncher() {
   const bridge = useContext(Bridge);
-  return bridge && <button className="tutor-launcher" disabled={!bridge.ready} aria-haspopup="dialog" aria-expanded={bridge.isOpen} onClick={bridge.open}><span aria-hidden="true">✦</span> AI Tutor</button>;
+  return bridge && <button className="tutor-launcher" disabled={!bridge.ready} title={bridge.ready ? 'Discuss this lesson or circuit' : 'Tutor is available in foundation lessons and Circuit Lab'} aria-haspopup="dialog" aria-expanded={bridge.isOpen} onClick={bridge.open}><span aria-hidden="true">✦</span> AI Tutor</button>;
 }
 
 /** Only the canonical request/step cross this bridge. No results or lesson credit. */

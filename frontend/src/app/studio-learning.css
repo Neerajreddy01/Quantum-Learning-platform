@@ -1,0 +1,256 @@
+/* Learning, account and assessment surfaces share one quiet editorial hierarchy. */
+.q-app .q-brand { gap: 10px; margin-left: 3px; }
+.q-app .q-brand-symbol { display: grid; place-items: center; width: 38px; height: 38px; padding: 5px; border-radius: 12px; background: var(--q-lavender); color: var(--q-ink); }
+.q-app .q-brand-symbol svg { width: 100%; height: 100%; }
+.q-app .q-brand-word { font-size: 22px; }
+.q-app[data-compact="true"] .q-sidebar:not([data-expanded="true"]) .q-brand { margin-inline: 4px; }
+.q-app .q-section-heading h2 { font-size: 22px; letter-spacing: -.035em; }
+.q-app .q-dashboard-intro { margin-bottom: 24px; }
+.q-app .q-hero { border-radius: 28px; background: white; }
+.q-app .q-hero-copy { padding: 42px 36px; }
+.q-app .q-hero h1 { font-size: clamp(36px, 3.6vw, 51px); letter-spacing: -.055em; overflow-wrap: anywhere; }
+.q-app .q-hero-copy > p { font-size: 14px; max-width: 410px; }
+.q-app .q-hero-note { font-size: 11px; color: var(--q-muted); }
+.q-app .q-hero-copy > .q-badge { color: var(--q-blue); }
+.q-app .q-quantum-visual { background: var(--q-lavender-soft); }
+.q-app .q-live-dot { background: var(--q-blue); box-shadow: none; }
+.q-app .q-continue { padding: 28px; background: var(--q-pale); }
+.q-app .q-continue-body p { font-size: 13px; }
+.q-app .q-continue .q-button { min-height: 44px; font-size: 12px; }
+.q-app .q-h-gate { background: white; border-color: #d3c6e6; }
+.q-app .q-h-gate span { color: var(--q-blue); font-size: 7px; }
+.q-app .q-progress-overview { padding: 28px; }
+.q-app .q-progress-numbers strong { font-size: 36px; }
+.q-app .q-progress-numbers span, .q-app .q-progress-caption, .q-app .q-progress-overview > p { font-size: 12px; }
+.q-app .q-progress-overview .q-text-link { font-size: 12px; }
+.q-app .q-saved-overview { margin-block: 36px; }
+.q-app .q-saved-empty { display: flex; align-items: center; gap: 22px; padding: 26px; background: white; border: 1px solid var(--q-line); border-radius: 20px; }
+.q-app .q-saved-empty h3 { font-size: 19px; margin-bottom: 6px; }
+.q-app .q-saved-empty p { font-size: 13px; }
+.q-app .q-saved-empty .q-button { flex-shrink: 0; margin-left: auto; }
+.q-app .q-saved-symbol { display: grid; place-items: center; width: 64px; height: 64px; flex-shrink: 0; border-radius: 18px; background: var(--q-lavender-soft); color: var(--q-blue); }
+.q-app .q-saved-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.q-app .q-saved-card { padding: 24px; border: 1px solid var(--q-line); border-radius: 20px; background: white; color: inherit; text-decoration: none; min-width: 0; transition: border-color .2s, transform .2s; }
+.q-app .q-saved-card:hover { border-color: #b9a0db; transform: translateY(-2px); }
+.q-app .q-saved-card h3 { display: flex; gap: 10px; justify-content: space-between; font-size: 20px; margin: 18px 0 8px; overflow-wrap: anywhere; }
+.q-app .q-saved-card h3 svg { flex-shrink: 0; color: var(--q-blue); }
+.q-app .q-saved-card p { font-size: 12px; }
+.q-app .q-saved-gates { display: flex; gap: 6px; flex-wrap: wrap; }
+.q-app .q-saved-gates b { display: grid; place-items: center; min-width: 36px; height: 36px; padding: 4px; border-radius: 8px; background: var(--q-lavender-soft); color: var(--q-blue); font: 13px var(--q-mono); }
+.q-app .q-tool-card { background: white; }
+.q-app .q-tool-card p { font-size: 13px; }
+.q-app .q-tool-foot { font-size: 10px; }
+.q-app .q-mini-circuit b { color: var(--q-blue); background: var(--q-lavender-soft); border-color: #c5b0e2; }
+.q-app .q-mini-sphere { color: var(--q-blue); }
+.q-app .q-path-strip { padding: 32px; border-radius: 22px; background: var(--q-lavender-soft); }
+.q-app .q-path-number { color: var(--q-blue); }
+.q-app .q-path-strip p:not(.q-eyebrow) { font-size: 13px; }
+.q-app .q-curriculum-banner { border-radius: 24px; padding: 30px; }
+.q-app .q-catalog { gap: 20px; }
+.q-app .q-lesson-card { padding: 28px; }
+.q-app .q-lesson-card h2 { font-size: 26px; }
+.q-app .q-lesson-description > p { font-size: 14px; }
+.q-app .q-lesson-index > div { border-radius: 16px; }
+.q-app .q-outcomes li { font-size: 12px; }
+.q-app .q-catalog-note { border-radius: 18px; background: var(--q-soft-blue); padding: 22px; }
+.q-app .q-record-card .q-section-heading h2 { font-size: 23px; }
+.q-app .q-progress-page .q-record-card { padding: 28px; }
+.q-app .q-section-records li { min-height: 52px; }
+.q-app .q-session-explanation { padding: 28px; background: var(--q-soft-blue); border-radius: 20px; }
+.q-app .q-session-explanation h2 { margin-bottom: 14px; }
+.q-app .q-session-explanation p { font-size: 13px; }
+.q-app .q-session-explanation p + p { margin-top: 12px; }
+.q-app .q-page-footer { font-size: 10px; }
+.q-app .q-activity-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; margin-top: 28px; }
+.q-app .q-activity-panel { min-width: 0; padding: 28px; border: 1px solid var(--q-line); border-radius: 22px; background: white; }
+.q-app .q-milestones { list-style: none; margin: 22px 0; padding: 0; }
+.q-app .q-milestones li { display: flex; gap: 14px; align-items: center; border-top: 1px solid var(--q-line); padding: 18px 0; }
+.q-app .q-milestone-mark { display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 13px; background: var(--q-soft-blue); color: var(--q-muted); }
+.q-app .q-milestones a { color: var(--q-ink); font-size: 14px; font-weight: 600; text-decoration: none; }
+.q-app .q-milestones a:hover { text-decoration: underline; }
+.q-app .q-milestones p { font-size: 11px; margin-top: 4px; }
+.q-app .q-milestone-status { font-size: 10px; color: var(--q-muted); margin-left: auto; text-align: right; flex-shrink: 0; }
+.q-app .q-milestones li[data-complete="true"] .q-milestone-mark { background: var(--q-lavender-soft); color: var(--q-blue); }
+.q-app .q-milestones li[data-complete="true"] .q-milestone-status { color: var(--q-success); }
+.q-app .q-activity-timeline { list-style: none; padding: 0; margin: 26px 0; }
+.q-app .q-activity-timeline li { display: flex; gap: 20px; position: relative; padding: 0 0 24px; }
+.q-app .q-activity-timeline li:not(:last-child)::before { content: ''; position: absolute; left: 5px; top: 12px; bottom: -2px; width: 1px; background: var(--q-line); }
+.q-app .q-activity-timeline li > span { width: 11px; height: 11px; border: 2px solid var(--q-blue); background: white; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.q-app .q-activity-timeline a { display: block; color: var(--q-ink); font-size: 16px; font-weight: 600; text-decoration: none; margin: 5px 0; overflow-wrap: anywhere; }
+.q-app .q-activity-timeline a:hover { color: var(--q-blue); }
+.q-app .q-activity-timeline p, .q-app .q-activity-timeline time { font-size: 11px; color: var(--q-muted); }
+.q-app .q-activity-empty { padding: 20px 0 26px; }
+.q-app .q-activity-empty > svg { color: var(--q-blue); }
+.q-app .q-activity-empty h3 { font-size: 23px; margin: 20px 0 12px; }
+.q-app .q-activity-empty p { font-size: 13px; margin-bottom: 18px; }
+
+.q-app .lesson .lesson-title { margin-block: 36px 28px; }
+.q-app .lesson .lesson-title h1 { font-size: clamp(34px, 4vw, 52px); letter-spacing: -.05em; }
+.q-app .lesson .lesson-title > p:first-child, .q-app .lesson .lesson-section-number { color: var(--q-blue); }
+.q-app .lesson .lesson-progress { min-width: 0; max-width: 100%; padding: 20px 16px; border: 1px solid var(--q-line); border-radius: 20px; background: var(--q-soft-blue); }
+.q-app .lesson .lesson-progress nav { gap: 6px; }
+.q-app .lesson .lesson-progress button { min-height: 48px; border-radius: 12px; }
+.q-app .lesson .lesson-progress button[aria-current="step"] { background: white; color: var(--q-blue); border-color: #d5c8e9; }
+.q-app .lesson .lesson-content { padding: 38px; border-radius: 24px; box-shadow: none; }
+.q-app .lesson .lesson-content .lesson-lead { color: var(--q-ink); font-size: 24px; }
+.q-app .lesson :is(.lesson-callout, .lesson-feedback) { background: var(--q-lavender-soft); border-color: var(--q-lavender); border-radius: 14px; }
+.q-app .lesson :is(.lesson-comparison > section, .lesson-demo, .lesson-equation, .lesson-circuit, .lesson-question, .lesson-complete) { border-radius: 18px; border-color: var(--q-line); }
+.q-app .lesson :is(.lesson-equation, .lesson-circuit) { background: var(--q-soft-blue); }
+.q-app .lesson :is(.lesson-big-symbol, .lesson-circuit b, .lesson-complete > span, summary) { color: var(--q-blue); }
+.q-app .lesson .lesson-circuit b { border-color: #bba3df; background: #f5f0fc; border-radius: 10px; }
+.q-app .lesson :is(.lesson-option, button) { border-radius: 12px; }
+.q-app .lesson .lesson-option { padding: 14px; }
+.q-app .lesson .lesson-option:has(input:checked) { background: var(--q-lavender-soft); border-color: #b195db; }
+.q-app .lesson input[type="radio"], .q-app .lesson input[type="range"] { accent-color: var(--q-blue); }
+.q-app .lesson button.lesson-primary, .q-app .lesson .lesson-link-button { background: var(--q-lavender); color: var(--q-ink); border-color: transparent; border-radius: 100px; }
+.q-app .lesson button.lesson-primary:hover:not(:disabled), .q-app .lesson .lesson-link-button:hover { background: var(--q-lavender-hover); }
+.q-app .lesson button.lesson-primary:disabled { background: var(--q-soft-blue); color: var(--q-muted); border-color: var(--q-line); }
+.q-app .lesson button[aria-pressed="true"] { color: var(--q-blue); border-color: #b49ad8; background: var(--q-lavender-soft); }
+.q-app .lesson .lesson-complete { background: var(--q-lavender-soft); }
+.q-app .lesson .lesson-complete { animation: lesson-achieved .36s ease-out both; }
+@keyframes lesson-achieved { from { opacity: .6; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.q-app .lesson .foundation-visual { background: var(--q-lavender-soft); border-color: #d8c9eb; border-radius: 20px; }
+.q-app .lesson :is(.foundation-visual figcaption, .foundation-pair-cards strong, .foundation-pair-label, .foundation-flow li strong) { color: var(--q-blue); }
+.q-app .lesson .foundation-token { background: var(--q-blue); border-radius: 16px; }
+.q-app .lesson .foundation-flow li { border-color: var(--q-lavender); }
+.q-app .lesson .foundation-pair-cards > div { border-radius: 14px; border-color: var(--q-line); }
+.q-app .lab .lesson-lab-guide { border-color: #d6c8e8; background: var(--q-lavender-soft); border-radius: 16px; }
+
+.q-app .challenge-featured { background: #e8e1f5; color: var(--q-ink); border: 1px solid #d9cdea; border-radius: 26px; }
+.q-app .challenge-featured h2 em { font-family: inherit; font-style: normal; color: var(--q-blue); font-weight: 600; }
+.q-app .challenge-featured .challenge-kicker { color: var(--q-blue); }
+.q-app .challenge-featured-copy > p, .q-app .challenge-feature-note { color: #5e536c; }
+.q-app .challenge-featured .q-button-primary { background: var(--q-lavender); color: var(--q-ink); }
+.q-app .challenge-featured .q-button-primary:hover { background: var(--q-lavender-hover); }
+.q-app .challenge-feature-art { background: #eee8f8; border-color: #d8cae9; }
+.q-app .challenge-orbit::before, .q-app .challenge-orbit::after { border-color: #baa4d7; }
+.q-app .challenge-orbit span { background: #f7f3fd; color: var(--q-blue); border-color: #b69bd7; box-shadow: none; }
+.q-app .challenge-orbit i { color: var(--q-blue); }
+.q-app .challenge-feature-art .challenge-equation { color: var(--q-ink); }
+.q-app .challenge-feature-art figcaption { color: var(--q-blue); }
+.q-app .challenge-card { padding: 26px; border-radius: 20px; }
+.q-app .challenge-card h2 { font-size: 23px; }
+.q-app .challenge-card > p:not(.challenge-card-meta) { font-size: 13px; }
+.q-app .challenge-target { background: var(--q-soft-blue); border-color: var(--q-line); border-radius: 16px; }
+.q-app .challenge-target figcaption { color: #5a4c73; }
+.q-app .challenge-equation { color: var(--q-blue); }
+.q-app .challenge-basis-track { background: #ddd7e9; border-radius: 6px; }
+.q-app .challenge-basis-track span { background: var(--q-blue); }
+.q-app .challenge-card-bottom > a { background: var(--q-lavender-soft); color: var(--q-blue); width: 44px; height: 44px; }
+.q-app :is(.challenge-session-strip > p span, .challenge-number, .challenge-card-bottom > span) { color: var(--q-muted); }
+.q-app .challenge-lab .challenge-brief { background: var(--q-paper); padding-block: 30px; }
+.q-app .challenge-lab .challenge-brief h1 { font-size: 36px; letter-spacing: -.045em; }
+.q-app .challenge-lab .challenge-brief-copy > p { color: var(--q-muted); }
+.q-app .challenge-help-row summary { min-height: 44px; color: var(--q-blue); padding-top: 10px; }
+.q-app .challenge-feedback { border-radius: 18px; }
+.q-app .challenge-score { color: var(--q-blue); }
+
+.q-app .account-panel { max-width: 1240px; }
+.q-app .account-heading { display: flex; align-items: start; justify-content: space-between; gap: 30px; padding-bottom: 8px; }
+.q-app .account-heading h1 { margin: 12px 0; }
+.q-app .account-heading p { max-width: 700px; }
+.q-app .account-heading > .q-button { flex-shrink: 0; }
+.q-app .account-heading .account-email { color: var(--q-ink); margin-bottom: 12px; overflow-wrap: anywhere; }
+.q-app .account-grid { display: grid; grid-template-columns: minmax(240px, .65fr) minmax(0, 1.35fr); gap: 24px; align-items: start; }
+.q-app .account-grid > section { padding: 28px; border: 1px solid var(--q-line); border-radius: 24px; background: white; min-width: 0; margin-block: 28px 0; }
+.q-app .account-grid .account-profile { background: var(--q-lavender-soft); }
+.q-app .account-avatar { display: grid; place-items: center; background: var(--q-lavender); width: 64px; height: 64px; border-radius: 22px; font-size: 28px; margin-bottom: 24px; }
+.q-app .account-profile h2 { margin-bottom: 8px; }
+.q-app .account-profile form { margin-bottom: 0; }
+.q-app .account-profile input { min-height: 48px; border-color: #c7b7df; border-radius: 12px; font-size: 16px; color: var(--q-ink); }
+.q-app .account-profile small { color: #61526f; font-size: 12px; }
+.q-app .account-circuits > .q-section-heading { flex-wrap: wrap; align-items: start; margin-bottom: 20px; }
+.q-app .account-circuits .q-eyebrow { margin-bottom: 7px; }
+.q-app .account-circuits .q-text-link { font-size: 12px; }
+.q-app .account-panel button:not(.q-button) { font: 12px var(--q-font); min-height: 44px; padding: 10px 14px; border: 1px solid var(--q-line); border-radius: 12px; background: white; color: var(--q-ink); }
+.q-app .account-panel button:not(.q-button):hover:not(:disabled) { border-color: #b39aca; }
+.q-app .account-panel button:disabled { opacity: .5; cursor: not-allowed; }
+.q-app .account-library { gap: 16px; margin-block: 20px; }
+.q-app .account-library li { padding: 22px; border-radius: 18px; border-color: var(--q-line); background: var(--q-paper); }
+.q-app .account-library h3 { font-size: 22px; }
+.q-app .account-library p { margin: 10px 0; font-size: 13px; }
+.q-app .account-circuit-heading { display: flex; gap: 14px; justify-content: space-between; align-items: start; }
+.q-app .account-circuit-heading .q-badge { flex-shrink: 0; }
+.q-app .account-actions { gap: 10px; }
+.q-app .account-actions > span { font-size: 12px; }
+.q-app .account-actions time { font-size: 11px; color: var(--q-muted); }
+.q-app .account-actions .account-delete { margin-left: auto; color: var(--q-error); background: transparent; border-color: transparent; }
+.q-app .account-empty { padding: 26px 0; }
+.q-app .account-empty > span { display: block; font: 46px Georgia, serif; color: var(--q-blue); margin-bottom: 22px; }
+.q-app .account-empty h3 { font-size: 25px; margin-bottom: 12px; }
+.q-app .account-empty p { margin: 10px 0; font-size: 13px; }
+.q-app .account-record { border-radius: 22px; padding: 28px; background: white; border: 1px solid var(--q-line); }
+.q-app .account-record .q-eyebrow { margin-bottom: 8px; font-size: 10px; }
+.q-app .account-record h2 { font-size: 26px; }
+.q-app .account-record p { font-size: 13px; margin-block: 14px; overflow-wrap: anywhere; }
+.q-app .account-record .q-button { margin: 0 8px 12px 0; }
+.q-app .account-record li { padding-block: 8px; font-size: 13px; }
+.q-app .account-record a { color: var(--q-blue); }
+.q-app :is(.account-panel, .account-record) [role="alert"] { padding: 16px; border: 1px solid #e6c4cb; background: #fff4f6; color: var(--q-error); border-radius: 14px; margin-block: 18px; overflow-wrap: anywhere; }
+.q-app :is(.account-panel, .account-record) [role="status"] { border-left: 3px solid #b5a0d5; padding: 10px 14px; background: #f1ecf9; border-radius: 0 10px 10px 0; }
+.q-app .account-guest { margin-block: 36px; max-width: 760px; border: 1px solid var(--q-line); background: white; border-radius: 28px; padding: 42px; }
+.q-app .account-guest h1 { margin-block: 18px; }
+.q-app .account-guest > p { margin-bottom: 24px; }
+.q-app .account-guest .account-actions { margin-bottom: 26px; }
+.q-app .account-guest-mark { display: grid; place-items: center; width: 96px; height: 96px; background: var(--q-lavender-soft); color: var(--q-blue); border-radius: 28px; font: 36px Georgia, serif; margin-bottom: 32px; }
+
+@media (max-width: 1000px) {
+  .q-app .q-saved-empty { flex-wrap: wrap; }
+  .q-app .q-saved-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .q-app .q-activity-grid { grid-template-columns: 1fr; }
+  .q-app .account-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .q-app .account-profile form { max-width: none; }
+  .q-app .account-guest { margin: 24px; }
+}
+@media (max-width: 850px) {
+  .q-app .lesson .lesson-progress { padding: 16px; }
+}
+@media (max-width: 760px) {
+  .q-app .q-hero { border-radius: 22px; }
+  .q-app .q-hero-copy { padding: 28px 24px; }
+  .q-app .q-hero h1 { font-size: clamp(32px, 8.3vw, 42px); }
+  .q-app .q-section-heading { flex-wrap: wrap; }
+  .q-app .q-section-heading h2 { font-size: 21px; }
+  .q-app .q-continue, .q-app .q-progress-overview { padding: 22px; }
+  .q-app .q-h-gate span { display: none; }
+  .q-app .q-saved-empty { padding: 22px; gap: 18px; }
+  .q-app .q-saved-empty .q-button { margin-left: 0; }
+  .q-app .q-saved-list { grid-template-columns: 1fr; }
+  .q-app .q-saved-card { padding: 22px; }
+  .q-app .q-activity-panel { padding: 22px; }
+  .q-app .q-milestones li { flex-wrap: wrap; gap: 10px; }
+  .q-app .q-milestones li > div { flex: 1; min-width: 130px; }
+  .q-app .q-milestone-status { margin-left: 52px; text-align: left; }
+  .q-app .q-path-strip { padding: 24px; }
+  .q-app .q-curriculum-banner { padding: 24px; }
+  .q-app .q-lesson-card { padding: 22px; }
+  .q-app .q-lesson-card h2 { font-size: 23px; }
+  .q-app .q-catalog-note { align-items: start; }
+  .q-app .q-catalog-note p { font-size: 13px; }
+  .q-app .q-progress-page .q-record-card { padding: 22px; }
+  .q-app .q-section-records li { gap: 8px; font-size: 11px; }
+  .q-app .q-section-records .q-badge { font-size: 9px; padding-inline: 7px; }
+  .q-app .lesson .lesson-title { margin-top: 28px; }
+  .q-app .lesson .lesson-title h1 { font-size: 35px; }
+  .q-app .lesson .lesson-content { padding: 26px 20px; border-radius: 20px; }
+  .q-app .lesson .lesson-content .lesson-lead { font-size: 22px; }
+  .q-app .lesson .lesson-progress button { padding: 8px; }
+  .q-app .lesson .lesson-progress nav { display: flex; overflow-x: auto; gap: 8px; padding: 6px; margin-inline: -6px; scroll-snap-type: x proximity; }
+  .q-app .lesson .lesson-progress nav button { flex: 0 0 172px; min-height: 78px; scroll-snap-align: start; }
+  .q-app .lesson .lesson-session { font-size: 11px; line-height: 1.6; }
+  .q-app .lesson .lesson-option { padding: 12px; }
+  .q-app .lesson .lesson-question { padding: 18px; }
+  .q-app .challenge-lab .challenge-brief h1 { font-size: 30px; }
+  .q-app .challenge-featured { border-radius: 22px; }
+  .q-app .account-heading { flex-direction: column; gap: 18px; }
+  .q-app .account-heading h1 { font-size: 38px; }
+  .q-app .account-grid > section { padding: 22px; border-radius: 20px; }
+  .q-app .account-library li { padding: 18px; }
+  .q-app .account-circuit-heading { flex-wrap: wrap; }
+  .q-app .account-record { padding: 22px; }
+  .q-app .account-record .q-button { margin-right: 0; width: 100%; }
+  .q-app .account-guest { padding: 26px; margin: 20px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .q-app *, .q-app *::before, .q-app *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
