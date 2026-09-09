@@ -1,0 +1,121 @@
+/* Experiment studios: teaching stays close to the instrument, with detail on demand. */
+.q-app :is(.algorithm-page, .algorithm-catalog) { max-width: 1420px; margin-inline: auto; }
+.q-app .algorithm-module-header { grid-template-columns: 1.1fr 1fr; padding: 36px; gap: 36px; border: 1px solid var(--q-line); border-radius: 28px; background: white; margin-block: 24px; }
+.q-app .algorithm-module-header h1 { font-size: clamp(38px, 4.6vw, 64px); letter-spacing: -.055em; line-height: 1.06; }
+.q-app .algorithm-module-header .algorithm-motif { min-height: 240px; padding: 18px; border-radius: 22px; background: var(--q-lavender-soft); color: var(--q-blue); }
+.q-app .algorithm-start { margin-top: 24px; }
+.q-app .algorithm-jump-nav { gap: 8px; padding: 10px; border: 1px solid var(--q-line); border-radius: 18px; background: var(--q-soft-blue); }
+.q-app .algorithm-jump-nav a { padding: 10px 16px; border-radius: 12px; font-size: 13px; }
+.q-app .algorithm-jump-nav a:hover { background: white; }
+.q-app .algorithm-section-label { margin-bottom: 18px; }
+.q-app .algorithm-section-label > span { width: 38px; height: 38px; background: var(--q-lavender-soft); border: 0; }
+.q-app .algorithm-section-label h2 { font-size: clamp(23px, 2.6vw, 30px); letter-spacing: -.035em; }
+.q-app .algorithm-problem-brief { font-size: clamp(18px, 2vw, 23px); max-width: 880px; color: var(--q-ink); line-height: 1.55; margin-bottom: 20px; }
+.q-app .algorithm-study-notes { padding: 0 24px; border: 1px solid var(--q-line); border-radius: 18px; background: var(--q-soft-blue); }
+.q-app .algorithm-study-notes > summary { padding: 19px 0; font-weight: 600; cursor: pointer; min-height: 56px; }
+.q-app .algorithm-study-notes > summary span { margin-left: 18px; font-size: 12px; font-weight: 400; color: var(--q-muted); }
+.q-app .algorithm-study-notes[open] { padding-bottom: 18px; }
+.q-app .algorithm-study-notes[open] > summary { margin-bottom: 18px; border-bottom: 1px solid var(--q-line); }
+.q-app .algorithm-insight { background: var(--q-lavender-soft); border-radius: 0 14px 14px 0; }
+.q-app .algorithm-insight p { color: #514467; }
+.q-app .algorithm-controls-grid { border-radius: 22px; }
+.q-app .algorithm-parameters { padding: 28px; gap: 21px; }
+.q-app .algorithm-parameters label, .q-app .algorithm-marked legend { font-size: 13px; }
+.q-app .algorithm-parameters select, .q-app .variational-angles input { border-radius: 10px; background: var(--q-paper); border-color: var(--q-line); font: inherit; font-size: 14px; min-height: 46px; }
+.q-app :is(.algorithm-oracle-table, .algorithm-search-note) { padding: 30px; background: #f6f7f9; }
+.q-app .algorithm-query-inputs button { border-radius: 14px; min-height: 120px; }
+.q-app .algorithm-query-inputs strong { font: 32px var(--q-mono); }
+.q-app .algorithm-query-inputs button:disabled { background: var(--q-lavender-soft); }
+.q-app .algorithm-marked button { border-radius: 12px; min-height: 80px; }
+.q-app .algorithm-page button[aria-pressed="true"] { border-color: #9e82d8; color: var(--q-blue); background: var(--q-lavender-soft); }
+.q-app .algorithm-page button.q-button-primary { border-color: transparent; background: var(--q-lavender); color: var(--q-ink); }
+.q-app .algorithm-page button.q-button-primary:hover:not(:disabled) { background: var(--q-lavender-hover); border-color: transparent; }
+.q-app .algorithm-page button { border-radius: 10px; border-color: var(--q-line); }
+.q-app .algorithm-stage-overview { gap: 12px; }
+.q-app .algorithm-stage-overview li { background: var(--q-soft-blue); border: 1px solid var(--q-line); padding: 18px; border-radius: 16px; }
+.q-app .algorithm-stage-overview strong { color: var(--q-blue); }
+.q-app .algorithm-circuit { border-radius: 20px; }
+.q-app .algorithm-page :is(.lesson-question, .algorithm-awaiting) { border-radius: 20px; padding: 28px; background: white; border: 1px solid var(--q-line); }
+.q-app .algorithm-page .lesson-option { min-height: 48px; border-radius: 12px; }
+.q-app .algorithm-page .lesson-option:has(input:checked) { background: var(--q-lavender-soft); border-color: #9e82d8; }
+.q-app .algorithm-page .lesson-feedback { background: var(--q-lavender-soft); border-radius: 0 12px 12px 0; }
+.q-app .algorithm-run-strip { padding: 22px 0; }
+.q-app .algorithm-awaiting { background: var(--q-soft-blue); border-style: dashed; }
+.q-app .algorithm-result-summary { background: #e9e2f6; color: var(--q-ink); border-radius: 22px 22px 0 0; padding: 30px; }
+.q-app .algorithm-result-summary h3 { color: var(--q-ink); letter-spacing: -.04em; }
+.q-app .algorithm-result-summary p { color: #5f536f; }
+.q-app .algorithm-result-summary .q-eyebrow { color: var(--q-blue); }
+.q-app .algorithm-results-grid { border-radius: 0 0 22px 22px; }
+.q-app .algorithm-iteration-chart button { min-height: 52px; }
+.q-app .algorithm-mini-track { height: 8px; background: var(--q-soft-blue); }
+.q-app .algorithm-mini-track i { background: var(--q-lavender); transition: width .35s ease; }
+.q-app .algorithm-stage-explanation { background: var(--q-lavender-soft); border-radius: 14px; }
+.q-app .algorithm-register-key > span:last-child { color: var(--q-blue); border-color: #c9b9e7; }
+.q-app :is(.algorithm-notice, .algorithm-stage-explanation) { background: var(--q-lavender-soft); border-color: #d6c9ed; }
+.q-app :is(.algorithm-bloch, .algorithm-state-layout .state-explorer) { border-radius: 18px; }
+.q-app .algorithm-catalog-intro { padding-block: 20px 30px; }
+.q-app .algorithm-catalog-intro > span { color: var(--q-blue); font-size: 11px; }
+.q-app .algorithm-catalog-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 24px; }
+.q-app .algorithm-catalog-entry { display: flex; flex-direction: column; border-radius: 24px; transition: border-color .2s, box-shadow .2s; }
+.q-app .algorithm-catalog-entry:hover { border-color: #b7a0db; box-shadow: 0 10px 26px #20283308; }
+.q-app .algorithm-catalog-art { min-height: 240px; background: #eee8f6; color: var(--q-blue); padding: 36px 24px 22px; }
+.q-app .algorithm-catalog-entry:nth-child(even) .algorithm-catalog-art { background: var(--q-soft-blue); color: #515e7c; }
+.q-app .algorithm-catalog-art .algorithm-motif { max-height: 200px; }
+.q-app .algorithm-catalog-art > p, .q-app .algorithm-number { color: #66577e; }
+.q-app .algorithm-catalog-art > p { font-size: 9px; }
+.q-app .algorithm-catalog-copy { padding: 28px; display: flex; flex-direction: column; align-items: start; flex: 1; }
+.q-app .algorithm-catalog-copy h2 { font-size: 32px; letter-spacing: -.045em; }
+.q-app .algorithm-catalog-copy .q-button { margin-top: auto; }
+.q-app .algorithm-catalog-foundations { padding: 30px; background: var(--q-lavender-soft); border: 0; border-radius: 22px; }
+.q-app .variational-problem { padding-block: 36px 0; }
+.q-app .variational-loop { border-radius: 16px; }
+.q-app .variational-loop span { background: white; }
+.q-app .variational-graph { border-radius: 20px; background: white; }
+.q-app .variational-graph line.cut-edge { stroke: var(--q-blue); }
+.q-app .variational-graph circle { stroke: var(--q-blue); fill: var(--q-lavender-soft); transition: fill .2s; }
+.q-app .variational-graph circle.group-one { fill: var(--q-blue); }
+.q-app .variational-graph text { fill: var(--q-blue); }
+.q-app .variational-graph .group-one + .vertex-label { fill: white; }
+.q-app .variational-metrics > div { background: white; border-radius: 18px; }
+.q-app .variational-metrics > div:first-child { background: var(--q-lavender-soft); border-color: #d5c5ed; }
+.q-app .variational-metrics strong { letter-spacing: -.04em; }
+.q-app .variational-convergence { border-radius: 22px; background: white; }
+.q-app .variational-convergence text { fill: var(--q-muted); }
+.q-app .variational-trials { stroke: #a5b2c5; }
+.q-app .variational-best { stroke: var(--q-blue); }
+.q-app .variational-reference { stroke: #6e7754; }
+.q-app .variational-dot { fill: var(--q-blue); stroke: white; stroke-width: 2; }
+.q-app .variational-crosshair { stroke: var(--q-blue); stroke-width: 1; stroke-dasharray: 3 5; opacity: .5; }
+.q-app .variational-evaluation { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 16px; margin: 18px 0; background: var(--q-lavender-soft); border-radius: 14px; font-size: 13px; }
+.q-app .variational-evaluation label { display: grid; gap: 10px; }
+.q-app .variational-evaluation input { width: 100%; accent-color: var(--q-blue); min-height: 28px; }
+.q-app .variational-evaluation output { display: grid; gap: 5px; text-align: right; font-variant-numeric: tabular-nums; }
+.q-app .variational-evaluation output strong { font-size: 20px; }
+@media (max-width: 1000px) {
+  .q-app .algorithm-module-header { padding: 26px; gap: 24px; }
+  .q-app .algorithm-module-header .algorithm-motif { min-height: 180px; }
+}
+@media (max-width: 760px) {
+  .q-app .algorithm-module-header { grid-template-columns: 1fr; padding: 24px 20px; border-radius: 22px; }
+  .q-app .algorithm-module-header h1 { font-size: 42px; overflow-wrap: anywhere; }
+  .q-app .algorithm-module-header .algorithm-motif { min-height: 140px; padding: 8px; }
+  .q-app .algorithm-start { width: 100%; }
+  .q-app .algorithm-jump-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 6px; }
+  .q-app .algorithm-jump-nav a { font-size: 11px; padding-inline: 10px; }
+  .q-app .algorithm-study-notes { padding-inline: 18px; }
+  .q-app .algorithm-study-notes > summary span { display: block; margin: 8px 0 0; line-height: 1.5; }
+  .q-app .algorithm-section-label { gap: 12px; }
+  .q-app .algorithm-section-label h2 { font-size: 24px; }
+  .q-app :is(.algorithm-parameters, .algorithm-oracle-table, .algorithm-search-note, .algorithm-result-summary, .algorithm-page .lesson-question, .algorithm-awaiting) { padding: 20px; }
+  .q-app .algorithm-stage-overview li { padding: 14px; }
+  .q-app .algorithm-catalog-list { grid-template-columns: 1fr; gap: 20px; }
+  .q-app .algorithm-catalog-art { min-height: 210px; padding-inline: 16px; }
+  .q-app .algorithm-catalog-copy { padding: 24px; }
+  .q-app .algorithm-catalog-copy h2 { font-size: 30px; }
+  .q-app .algorithm-catalog-foundations { padding: 24px; }
+  .q-app .variational-evaluation { grid-template-columns: 1fr; }
+  .q-app .variational-evaluation output { display: flex; align-items: center; justify-content: space-between; text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .q-app :is(.algorithm-page, .algorithm-catalog) * { transition: none !important; }
+}
