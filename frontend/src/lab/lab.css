@@ -196,7 +196,7 @@ body:has(.lab) { margin: 0; }
 .lab .lab-bar-label code { color: #375273; }
 .lab .lab-bar-label small { color: var(--lab-muted); font-size: 10px; }
 .lab .lab-bar-track { height: 7px; overflow: hidden; border-radius: 3px; background: #edf1f6; }
-.lab .lab-bar-track > span { display: block; height: 100%; border-radius: inherit; background: #477cce; }
+.lab .lab-bar-track > span { display: block; width: 100%; height: 100%; border-radius: inherit; background: #477cce; }
 .lab .lab-count-list .lab-bar-track > span { background: var(--lab-teal); }
 .lab .lab-table-scroll { max-width: 100%; overflow-x: auto; margin-top: 12px; }
 .lab .lab-statevector-table { width: 100%; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }

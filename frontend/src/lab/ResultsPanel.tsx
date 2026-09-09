@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import type { SimulationRequest, SimulationResponse } from '../api/types';
 import { simulatorLabels } from '../api/types';
-import { formatNumber, ProbabilityBars, StatevectorTable } from './QuantumStateViews';
+import { formatNumber, ProbabilityBars, ProbabilityFill, StatevectorTable } from './QuantumStateViews';
 
 export interface ResultsPanelProps {
   request: SimulationRequest;
@@ -121,7 +121,7 @@ export default function ResultsPanel({ request, result, stale, loading, error }:
                     {Object.entries(response.counts).sort(([a], [b]) => a.localeCompare(b)).map(([label, count]) => (
                       <li key={label} data-testid={`lab-count-${label}`}>
                         <div className="lab-bar-label"><code>|{label}⟩</code><span>{count.toLocaleString()} <small>({formatNumber(count / response.shots * 100)}%)</small></span></div>
-                        <div className="lab-bar-track" aria-hidden="true"><span style={{ width: `${count / response.shots * 100}%` }} /></div>
+                        <div className="lab-bar-track" aria-hidden="true"><ProbabilityFill fraction={count / response.shots} /></div>
                       </li>
                     ))}
                   </ul>

@@ -2,8 +2,8 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
-import { expect, test, type Page } from '@playwright/test';
-import type { SimulationRequest, TraceResponse } from '../src/api/types';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import type { SimulationRequest, SimulationResponse, TraceResponse } from '../src/api/types';
 
 let backend: ChildProcess | undefined;
 async function stopBackend() {
@@ -58,6 +58,16 @@ async function rawTrace(page: Page) {
 }
 async function probability(page: Page, basis: string, percent: number) {
   await expect(page.getByTestId(`trace-probability-${basis}`)).toContainText(`${percent.toFixed(4)}%`);
+}
+
+async function fillGeometry(fill: Locator) {
+  return fill.evaluate(element => {
+    const style = getComputedStyle(element);
+    const offsets = style.clipPath.split('round')[0]!.replace('inset(', '').replace(')', '').trim().split(/\s+/).map(parseFloat);
+    const [top, right = top, , left = right] = offsets;
+    return { left, right, clip: style.clipPath, color: style.backgroundColor,
+      widthRatio: element.getBoundingClientRect().width / element.parentElement!.getBoundingClientRect().width };
+  });
 }
 
 test.describe.configure({ mode: 'serial' });
@@ -302,6 +312,92 @@ test('gate search finds gate names and restores all operations without changing 
   await button(page, 'Clear').click();
   await expect(page.getByRole('button', { name: /^Choose .* gate$/ })).toHaveCount(16);
   await expect(button(page, 'Undo')).toBeDisabled();
+});
+
+test('fixed-size chart fills preserve real, imaginary, negative and tiny trace components', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await button(page, 'Code').click();
+  await page.getByLabel('OpenQASM source', { exact: true }).fill('OPENQASM 3.0;\ninclude "stdgates.inc";\nqubit[1] q;\nry(0.000001) q[0];\nh q[0];\nz q[0];\ns q[0];\nsdg q[0];');
+  await button(page, 'Apply code').click();
+  await expect(page.getByText('Code matches the applied circuit', { exact: true })).toBeVisible();
+  const { body } = await explore(page);
+  for (const step of body.steps) {
+    if (step.index) await button(page, 'Next step').click();
+    await button(page, 'Step probabilities').click();
+    for (const [basis, value] of Object.entries(step.probabilities)) {
+      const fill = page.getByTestId(`trace-probability-${basis}`).locator('.lab-bar-track > span');
+      const geometry = await fillGeometry(fill);
+      expect(geometry.widthRatio).toBeCloseTo(1, 4);
+      expect(geometry.left).toBe(0);
+      // Computed CSS percentages are rounded by Chromium; this is subpixel tolerance.
+      expect(geometry.right).toBeCloseTo(100 - Math.min(1, Math.max(0, value)) * 100, 3);
+      expect(geometry.clip).toContain('round 5px');
+    }
+    await button(page, 'Step statevector').click();
+    const cells = page.getByRole('region', { name: 'Trace statevector amplitudes', exact: true }).getByRole('cell');
+    for (const [index, component] of step.statevector.flatMap(a => [a.real, a.imag]).entries()) {
+      const cell = cells.nth(index), fill = cell.locator('.amplitude-component > i');
+      expect(Number(await cell.getAttribute('title'))).toBe(component);
+      const geometry = await fillGeometry(fill);
+      const extent = Math.min(1, Math.abs(component)) * 48;
+      const left = component < 0 ? 50 - extent : 50;
+      expect(geometry.widthRatio).toBeCloseTo(1, 4);
+      expect(geometry.left).toBeCloseTo(left, 3);
+      expect(geometry.right).toBeCloseTo(100 - left - extent, 3);
+      expect(geometry.clip).toContain('round 3px');
+      expect(geometry.color).toBe(component < 0 ? 'rgb(203, 217, 229)' : 'rgb(217, 202, 242)');
+      await expect(fill).toHaveAttribute('aria-hidden', 'true');
+      await expect(fill).toHaveCSS('transition-property', 'none');
+    }
+  }
+});
+
+test('chart transitions preserve timing without animating layout dimensions', async ({ page }) => {
+  await bell(page); await explore(page);
+  await button(page, 'Next step').scrollIntoViewIfNeeded();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Performance.enable');
+  const layoutCount = async () => (await cdp.send('Performance.getMetrics')).metrics.find((m: { name: string }) => m.name === 'LayoutCount')!.value;
+  for (const [view, selector, duration, easing] of [
+    ['Step probabilities', '.lab-probability-list', 400, 'cubic-bezier(0.2, 0.7, 0.2, 1)'],
+    ['Step statevector', '.lab-statevector-table', 350, 'ease'],
+  ] as const) {
+    await button(page, view).click();
+    const chart = page.locator(selector);
+    const before = await layoutCount();
+    await button(page, 'Next step').click();
+    const transitions = await chart.evaluate(element => element.getAnimations({ subtree: true }).map(animation => ({
+      property: animation instanceof CSSTransition ? animation.transitionProperty : null,
+      duration: animation.effect!.getTiming().duration, easing: animation.effect!.getTiming().easing,
+    })));
+    expect(transitions.length).toBeGreaterThan(0);
+    expect(transitions.every(t => t.property === 'clip-path' && t.duration === duration && t.easing === easing)).toBe(true);
+    await chart.evaluate(element => Promise.all(element.getAnimations({ subtree: true }).map(a => a.finished.catch(() => {}))));
+    expect(await layoutCount() - before).toBeLessThan(10);
+    await button(page, 'Previous step').click();
+    await chart.evaluate(element => Promise.all(element.getAnimations({ subtree: true }).map(a => a.finished.catch(() => {}))));
+  }
+  await cdp.detach();
+});
+
+test('sampled count fill lengths still use actual counts divided by shots', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await bell(page);
+  const pending = page.waitForResponse(r => r.url().endsWith('/api/simulate') && r.request().method() === 'POST');
+  await button(page, 'Run Simulation').click();
+  const response = await pending;
+  expect(response.status()).toBe(200);
+  const result = await response.json() as SimulationResponse;
+  await page.getByRole('tab', { name: 'Sampled counts', exact: true }).click();
+  for (const [basis, count] of Object.entries(result.counts)) {
+    const row = page.locator('.lab-count-list > li').filter({ hasText: `|${basis}⟩` });
+    await expect(row).toContainText(count.toLocaleString());
+    const geometry = await fillGeometry(row.locator('.lab-bar-track > span'));
+    expect(geometry.widthRatio).toBeCloseTo(1, 4);
+    expect(geometry.left).toBe(0);
+    expect(geometry.right).toBeCloseTo(100 - count / result.shots * 100, 3);
+    expect(geometry.color).toBe('rgb(128, 151, 179)');
+  }
 });
 
 // Last: stop only this spec's owned backend to exercise a real proxy outage.
