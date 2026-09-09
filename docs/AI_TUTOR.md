@@ -6,12 +6,120 @@ adapter without changing the existing grounding, proposal or grading boundaries.
 See [current setup and verification](AUTH_PERSISTENCE.md). Historical v1 test
 counts below describe that earlier checkpoint, not the latest total.
 
+## Final Tutor UX and release checkpoint — 2026-09-09
+
+Branch: `feat/ui-polish-sih-2026`; starting commit: `447951c`.
+This checkpoint includes the reviewed, previously uncommitted Gemini response fix
+and the focused Tutor release pass. No frontend framework, API schema, quantum
+engine, Supabase, account ownership, or authentication changes were made.
+
+### Changes and safety boundaries
+
+- Replaced the hardcoded disabled-provider banner with neutral first-use copy and
+  status based on the last actual request. A validated reply says “Live AI reply
+  received”; only `tutor_not_configured` produces a configuration warning. This
+  does not pretend to probe server configuration, expose credentials, or poll a
+  paid provider. Reloading starts with unknown availability, not a false promise.
+- Added safe Markdown paragraphs, headings, emphasis, lists, blockquotes, code,
+  and KaTeX math. Supported math delimiters are `$…$`, `$$…$$`, `\(…\)`, and
+  `\[…\]`. Only delimiters are normalized; model equations and original history
+  strings are not rewritten. Unicode states remain unchanged. Headings stay
+  within the Tutor's hierarchy. HTML is escaped; links are inert and Markdown
+  images display alt text without fetching. TeX uses `trust: false`,
+  `maxExpand: 200`, `maxSize: 10`, and no shared macros. Unknown/broken notation
+  remains visible rather than crashing the application.
+- The renderer is memoized and lazy-loaded only for replies, following the React
+  review guidance. Its production chunk is 118.39 kB gzip, plus 7.92 kB gzip CSS
+  and locally served math fonts; it is not part of the initial page load. A
+  renderer/chunk failure falls back to the original plain answer.
+- New replies begin at the answer's start instead of jumping to their end. The
+  conversation is keyboard-scrollable; typing does not move the reading position.
+  The composer stays separate, with scrollable privacy details and visual-viewport
+  sizing for small/keyboard-constrained screens. No new animation loops were added.
+- Removed temporary provider-envelope logging, including the redacted debug dump.
+  Diagnostics now record only HTTP status, rejection stage and allowlisted
+  validation paths/types. No request/answer bodies, arbitrary provider messages,
+  credentials or stack traces are forwarded to the user. The client maps known
+  error codes to its own safe messages.
+- Preserved `gemini-3.5-flash-lite` and the verified `thinkingLevel: minimal` fix.
+  The non-secret `.env.example` now matches this model but remains disabled,
+  credential-free and unconfirmed by default. The real `.env` was not changed.
+- All strict provider/client validation, real Qiskit facts, context isolation,
+  cancellation, bounded history, rate limits and explicit preview/confirmation
+  before replacing a circuit remain in place.
+
+### Verification performed
+
+- Full backend suite: **2,197 passed**, 49.41 seconds, with normal local subprocess
+  permissions (the sandbox previously prevented some Qiskit worker executions).
+- Tutor Chromium suite: **23 passed**, 27.9 seconds. Covers four lesson contexts,
+  real Qiskit grounding with explicit provider doubles, live/unconfigured/error
+  status, cancellation, stale replies/proposals, Preview → Confirm → Undo,
+  hostile Markdown/TeX, unchanged history, lazy-renderer failure, and long replies
+  at 1440×900, 390×844, 320×568 and 390×360.
+- Frontend database regression tests: **8 passed** using local PGlite, not hosted
+  Supabase. No database configuration or schema was changed.
+- Frontend typecheck and production build passed. Package installation used
+  `--ignore-scripts`; npm reported **0 vulnerabilities**. KaTeX is deduplicated at
+  0.16.47, matching the renderer's supported version.
+- **Real Gemini in rendered UI:** a fresh guest Lab asked a beginner concept
+  question, then loaded the Bell template and asked for a mathematical circuit
+  explanation with no prior history or lesson excerpts. Both requests returned
+  HTTP 200, passed client validation, and rendered. Bell facts independently gave
+  00/11 probabilities of approximately 0.5 each, with 01/10 zero. The equation
+  rendered as MathML/KaTeX. No automatic circuit suggestion was applied.
+- The final live browser run had no page errors or horizontal Tutor overflow at
+  390px and 320px. This verifies local UI/backend/provider integration, not a
+  hosted deployment or comprehensive educational-model quality.
+
+The Browser connection and agent-browser CLI were unavailable. The installed
+Playwright Chromium was used in isolated sessions; existing developer servers
+were preserved. Screenshots and synthetic response artifacts are outside the
+repository at `/private/tmp/qlp-tutor-release-STzs9e`, not committed:
+
+- `live-concept-desktop.png`, `live-bell-desktop.png` — actual live requests.
+- `live-bell-390.png`, `live-bell-320.png`, `live-bell-facts-390.png`,
+  `live-bell-facts-320.png` — same live Bell conversation, resized.
+- `review-equation-1440x1000.png`, `review-equation-390x844.png`,
+  `review-equation-320x568.png`, `review-equation-390x360.png` — closer visual review
+  by replaying that exact captured synthetic live reply; no extra provider calls.
+
+Desktop concept/Bell and all four equation views were visually inspected. Physical
+mobile keyboards and screen-reader speech were not tested; small visual viewports,
+keyboard focus, MathML structure and scroll behavior were tested in Chromium.
+The full unrelated frontend browser suite was not rerun for this focused pass.
+
+### Remaining release limitations
+
+AI prose remains fallible. The live reply used a loose spinning-coin analogy and
+overly broad explanatory language; its wording was preserved, not silently
+“corrected” by the UI. Structured validation and correct displayed Qiskit values
+do not certify every sentence. The existing numerical-provenance warnings remain,
+and the broader model-quality/public-deployment prerequisites below still apply.
+
+### Intended changed files
+
+- `backend/.env.example`
+- `backend/app/services/gemini_provider.py`
+- `backend/tests/test_gemini_provider.py`
+- `frontend/src/tutor/TutorPanel.tsx`
+- `frontend/src/tutor/TutorProse.tsx`
+- `frontend/src/tutor/tutor.css`
+- `frontend/src/api/tutorClient.ts`
+- `frontend/e2e/tutor.spec.ts`
+- `frontend/package.json`, `frontend/package-lock.json`
+- `docs/AI_TUTOR.md`
+
+Renderer references inspected: [react-markdown security](https://github.com/remarkjs/react-markdown#security),
+[remark math](https://github.com/remarkjs/remark-math),
+[KaTeX options](https://katex.org/docs/options).
+
 ## What is real, and what is not yet verified
 
 - Circuit grounding and proposal previews use **real Qiskit** through the existing `trace_circuit` service. They include ideal statevectors, probabilities and reduced states. No sampled measurement counts are generated or inferred for the tutor.
-- The application now selects a **Gemini REST adapter**, constrained to the reviewed `gemini-2.5-flash-lite` model and a confirmed billing-disabled project. The original OpenAI adapter and SDK regression tests remain, but selecting `openai` cannot enable a paid request. There is no model double, offline answer bank or fallback chatbot in application code.
+- The application now selects a **Gemini REST adapter**, constrained to `gemini-3.5-flash-lite` and an operator-confirmed billing-disabled project. The original OpenAI adapter and SDK regression tests remain, but selecting `openai` cannot enable a paid request. There is no model double, offline answer bank or fallback chatbot in application code.
 - Automated tests use deterministic provider doubles. One group exercises the actual SDK's HTTP serialization and output parser with a local HTTP transport; browser tests call actual FastAPI and Qiskit through an explicitly separate test-only entrypoint. These tests do **not** establish live model quality or account access.
-- **Live Gemini verification is pending.** No key has been configured or live request made in this milestone. Transport tests are not evidence of live explanation quality.
+- **Bounded local live Gemini verification passed** in the release check above. Transport tests alone are not evidence of live explanation quality, and broader educational evaluation is still pending.
 
 ## Architecture and source boundaries
 
@@ -73,7 +181,7 @@ Copy the safe template `backend/.env.example` to an ignored local `backend/.env`
 | `AI_API_KEY` | Missing; server only, represented with `SecretStr` |
 | `QLP_AI_ENABLED` | `false`; explicit operator opt-in required |
 | `AI_PROVIDER` | `gemini`; `disabled`/legacy `openai` cannot run paid requests |
-| `AI_MODEL` | Empty in settings, safe template selects `gemini-2.5-flash-lite`; live adapter rejects other models |
+| `AI_MODEL` | Empty in settings; safe template and live adapter select only `gemini-3.5-flash-lite` |
 | `AI_FREE_TIER_CONFIRMED` | `false`; confirm the Google project has billing disabled before opting in |
 | `QLP_AI_MAX_OUTPUT_TOKENS` | 1600; configurable 256–4096 |
 | `QLP_AI_TIMEOUT_SECONDS` | 30; configurable 1–45 seconds, including grounding and output validation |
@@ -107,9 +215,9 @@ Raw provider errors, secret values, request bodies and attacker-controlled gate 
 
 ## Student experience and integrity
 
-Open **AI Tutor** from the shell while in any of the four lessons, Circuit Lab or State Explorer. The launcher waits for Lab context to finish loading. The desktop drawer overlays the right edge; mobile uses the whole viewport, preserving the underlying canvas dimensions. A native modal dialog plus explicit Tab wrapping keeps keyboard focus inside; Escape/Close restores the launcher.
+Open **AI Tutor** from the shell while in any of the four lessons, Circuit Lab or State Explorer. The launcher waits for Lab context to finish loading. The desktop drawer overlays the right edge; mobile uses the visible viewport, preserving the underlying canvas dimensions. A native modal dialog plus explicit Tab wrapping keeps keyboard focus inside; Escape/Close restores the launcher.
 
-The tutor offers contextual starting questions, recent chat, optional deeper explanation, distinct Qiskit facts, loading/cancel/retry/errors and clear. Text is rendered with React text nodes and `white-space: pre-wrap`; no HTML, markdown injection, active generated links or scripts are rendered.
+The tutor offers contextual starting questions, recent chat, optional deeper explanation, distinct Qiskit facts, loading/cancel/retry/errors and clear. Explanations use the safe Markdown/math renderer described above, with original plain text as a fallback. Raw HTML, active generated links, external images and scripts are not enabled.
 
 Changing the current lesson/circuit/step cancels an in-flight answer. Older messages retain their context label but are excluded from new-context history; old proposals cannot be applied to a different circuit/step. No unrelated tab memory or account history is sent to the provider. Chat is held in memory, is not persisted, and is discarded on reload, clear or leaving learning workspaces.
 
@@ -158,7 +266,8 @@ Only after the operator configures a dedicated billing-disabled Google project, 
 4. If separately authorized, ask **“Why are the Bell state's Bloch vectors at the center?”** for H(q0) then CX(q0→q1), step 2. Check joint purity versus local maximal mixing and the limitation of correlation alone.
 5. Run the remaining requested beginner prompts as a reviewed educational evaluation when a separate usage budget is available. Record failures rather than treating a smoke test as comprehensive quality validation.
 
-No live response or agreement assessment has been recorded yet.
+The bounded local live response check above is now recorded. The broader prompt
+evaluation and agreement assessment in this section remain pending.
 
 Official implementation references: [Gemini generateContent](https://ai.google.dev/api/generate-content),
 [pricing](https://ai.google.dev/gemini-api/docs/pricing) and

@@ -144,16 +144,152 @@ test.describe('Tutor with real backend grounding and explicit provider double', 
 
   test('provider failure is an error, with working retry and no fake answer', async ({ page }) => {
     await open(page);
+    await expect(panel(page).getByTestId('tutor-availability')).toContainText('Ask about quantum concepts');
+    await expect(panel(page)).not.toContainText('Live replies require an enabled AI provider');
     await page.route('**/api/ai/tutor', async (route) => {
       await route.continue({ postData: JSON.stringify({ ...route.request().postDataJSON(), question: 'Test provider unavailable' }) });
     }, { times: 1 });
     const response = await ask(page, 'What is a qubit?');
     expect(response.status()).toBe(503);
     await expect(panel(page).getByRole('alert')).toContainText('not configured');
+    await expect(panel(page).getByTestId('tutor-availability')).toContainText('not configured');
     await expect(panel(page).getByText('✦ AI explanation')).toHaveCount(0);
     await panel(page).getByRole('button', { name: 'Retry question' }).click();
     await expect(panel(page).getByText('✦ AI explanation')).toHaveCount(1);
     await expect(panel(page).getByRole('alert')).toHaveCount(0);
+    await expect(panel(page).getByTestId('tutor-availability')).toContainText('Live AI reply received');
+  });
+
+  test('supported Markdown, Unicode states and TeX render without rewriting answer history', async ({ page }) => {
+    await open(page);
+    const answer = String.raw`## Bell state
+
+An **entangled pair** starts from |00⟩. The expression (|00⟩ + |11⟩)/√2 is unchanged.
+
+1. Apply **H** to q0.
+2. Apply CX from q0 to q1.
+
+Inline notation: $\lvert00\rangle$ and \(\alpha|0\rangle+\beta|1\rangle\).
+
+\[\frac{|00\rangle+|11\rangle}{\sqrt{2}}\]
+
+> Probabilities are separate from sampled counts.
+
+` + '`\\(literal code\\)`' + '\n\n```text\n$not_math$ and \\(not_math\\)\n```\n\n    \\(indented code\\)';
+    await page.route('**/api/ai/tutor', async (route) => {
+      const response = await route.fetch(); const body = await response.json(); body.answer = answer;
+      await route.fulfill({ response, json: body });
+    }, { times: 1 });
+    await ask(page, 'Explain notation');
+    const prose = panel(page).locator('.tutor-answer > .tutor-prose');
+    await expect(prose.getByRole('heading', { name: 'Bell state' })).toBeVisible();
+    await expect(prose.locator('strong').first()).toHaveText('entangled pair');
+    await expect(prose.locator('ol > li')).toHaveCount(2);
+    await expect(prose).toContainText('(|00⟩ + |11⟩)/√2');
+    await expect(prose.locator('math')).toHaveCount(3);
+    await expect(prose.locator('.katex-display')).toHaveCount(1);
+    await expect(prose.locator('pre code').first()).toHaveText('$not_math$ and \\(not_math\\)\n');
+    await expect(prose.locator('pre code').last()).toHaveText('\\(indented code\\)\n');
+    await expect(prose.locator('code').first()).toHaveText('\\(literal code\\)');
+    const next = await ask(page, 'Continue');
+    expect((next.request().postDataJSON() as TutorRequest).history[1]!.content).toBe(answer);
+  });
+
+  test('Markdown links, images, HTML and unsafe or recursive TeX cannot execute or fetch', async ({ page }) => {
+    const errors: string[] = [], external: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('request', (request) => { if (request.url().includes('tutor-exfil.invalid')) external.push(request.url()); });
+    await open(page);
+    const answer = String.raw`[External link](https://tutor-exfil.invalid/private) ![Image description](https://tutor-exfil.invalid/image)
+
+[Unsafe link](javascript:alert(1))
+
+<img src="https://tutor-exfil.invalid/raw" onerror="window.tutorInjected=true"><script>window.tutorInjected=true</script>
+
+$\href{https://tutor-exfil.invalid/math}{link}$
+
+$\includegraphics{https://tutor-exfil.invalid/image}$
+
+$\htmlClass{injected}{text}$
+
+$\def\loop{\loop}\loop$
+
+$\unknownCommand{original}$`;
+    await page.route('**/api/ai/tutor', async (route) => {
+      const response = await route.fetch(); const body = await response.json(); body.answer = answer;
+      await route.fulfill({ response, json: body });
+    }, { times: 1 });
+    await ask(page, 'Test safe notation');
+    const prose = panel(page).locator('.tutor-answer > .tutor-prose');
+    await expect(prose).toContainText('External link');
+    await expect(prose).toContainText('Image description');
+    await expect(prose.locator('.katex-error')).not.toHaveCount(0);
+    await expect(prose.locator('a, img, script, iframe, style, .injected')).toHaveCount(0);
+    expect(await page.evaluate(() => 'tutorInjected' in window)).toBe(false);
+    expect(external).toEqual([]); expect(errors).toEqual([]);
+  });
+
+  test('rich text loads only for replies and a failed chunk preserves the plain answer', async ({ page }) => {
+    let blocked = false;
+    await page.route(/\/src\/tutor\/TutorProse\.tsx(?:\?.*)?$/, async (route) => { blocked = true; await route.abort(); });
+    await open(page);
+    expect(blocked).toBe(false);
+    const response = await ask(page, 'Explain a qubit');
+    const body = await response.json() as TutorResponse;
+    await expect.poll(() => blocked).toBe(true);
+    await expect(panel(page).locator('.tutor-answer > .tutor-prose-pending')).toHaveText(body.answer);
+    await expect(panel(page).getByTestId('tutor-availability')).toContainText('Live AI reply received');
+    await page.getByLabel('Your question', { exact: true }).fill('The input still works');
+    await expect(panel(page).getByRole('button', { name: 'Send', exact: true })).toBeEnabled();
+    await close(page);
+    await expect(page.getByRole('button', { name: 'AI Tutor', exact: true })).toBeFocused();
+  });
+
+  for (const [width, height] of [[1440, 900], [390, 844], [320, 568], [390, 360]]) {
+    test(`long replies keep the composer reachable at ${width}x${height}`, async ({ page }, testInfo) => {
+      await page.setViewportSize({ width: width!, height: height! });
+      await open(page);
+      const answer = '## Start of explanation\n\n' + Array.from({ length: 24 }, (_, i) => `Paragraph ${i + 1}: This is a deliberately long layout fixture. Qiskit facts remain independent of this text.\n\n`).join('') + '## End of explanation';
+      await page.route('**/api/ai/tutor', async (route) => {
+        const response = await route.fetch(); const body = await response.json(); body.answer = answer;
+        await route.fulfill({ response, json: body });
+      }, { times: 1 });
+      await ask(page, 'Test a long explanation');
+      await expect(panel(page).getByRole('heading', { name: 'Start of explanation' })).toBeVisible();
+      const region = panel(page).getByRole('region', { name: 'Conversation scroll area' });
+      expect(await region.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+      await expect(page.getByLabel('Your question', { exact: true })).toBeInViewport();
+      // Facts and follow-up text come AFTER the answer; target the answer's end
+      // rather than assuming it is the bottom of the entire conversation.
+      await panel(page).getByRole('heading', { name: 'End of explanation' }).scrollIntoViewIfNeeded();
+      await expect(panel(page).getByRole('heading', { name: 'End of explanation' })).toBeInViewport();
+      const before = await region.evaluate((el) => el.scrollTop);
+      await page.getByLabel('Your question', { exact: true }).fill('A follow-up draft');
+      expect(await region.evaluate((el) => el.scrollTop)).toBe(before);
+      await panel(page).getByRole('button', { name: 'Send', exact: true }).scrollIntoViewIfNeeded();
+      await expect(panel(page).getByRole('button', { name: 'Send', exact: true })).toBeInViewport();
+      expect(await panel(page).evaluate((el) => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().bottom <= innerHeight + 1)).toBe(true);
+      await page.screenshot({ path: testInfo.outputPath(`tutor-long-${width}.png`), fullPage: true });
+    });
+  }
+
+  test('provider and proxy error bodies are never rendered, including rate limits', async ({ page }) => {
+    await open(page);
+    for (const [status, code, expected] of [
+      [502, 'provider_unavailable', 'temporarily unavailable'],
+      [429, 'tutor_rate_limited', 'Wait a minute'],
+      [429, 'tutor_busy', 'busy helping'],
+      [502, 'private-provider-code', 'temporarily unavailable'],
+    ] as const) {
+      await page.route('**/api/ai/tutor', (route) => route.fulfill({ status, json: { error: { code, message: 'private-provider-body api-key-should-never-render' } } }), { times: 1 });
+      await ask(page, 'A synthetic error test');
+      await expect(panel(page).getByRole('alert')).toContainText(expected);
+      await expect(panel(page)).not.toContainText('private-provider-body');
+      await expect(panel(page)).not.toContainText('api-key-should-never-render');
+      await expect(panel(page).getByText('✦ AI explanation')).toHaveCount(0);
+      await expect(panel(page).getByTestId('tutor-availability')).not.toContainText('not configured');
+      await panel(page).getByRole('button', { name: 'Clear conversation' }).click();
+    }
   });
 
   test('circuit proposal requires preview and explicit confirmation, and supports Undo', async ({ page }, testInfo) => {

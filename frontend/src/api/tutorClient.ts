@@ -7,6 +7,27 @@ const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFi
 const text = (v: unknown, max: number): v is string => typeof v === 'string' && !!v.trim() && v.length <= max;
 const optionalText = (v: unknown, max: number) => v === null || text(v, max);
 
+// Render our own messages, never an arbitrary proxy/provider response body.
+const errors = {
+  tutor_not_configured: 'AI Tutor is not configured on this server. Lessons and circuit tools still work.',
+  tutor_rate_limited: 'The tutor request limit was reached. Wait a minute, then retry.',
+  tutor_busy: 'The tutor is busy helping other learners. Please retry shortly.',
+  provider_unavailable: 'The AI provider is temporarily unavailable. Your circuit is unchanged. Please retry later.',
+  invalid_provider_response: 'The tutor response failed validation. No answer or circuit change was accepted. Please retry.',
+  grounding_failed: 'Qiskit could not verify this circuit. Try tracing it in the Lab before asking again.',
+  tutor_timeout: 'The tutor timed out. Please retry.',
+  tutor_failed: 'The tutor could not complete this request. Please retry.',
+  request_cancelled: 'Tutor request cancelled. No changes were made.',
+  request_timeout: 'Sending the question timed out. Check your connection and retry.',
+  request_too_large: 'The question and context are too large. Shorten the conversation or circuit.',
+  invalid_request: 'Check your question and circuit inputs, then retry. Use up to 2000 characters and a supported circuit.',
+  connection_failed: 'AI Tutor unavailable. Check your connection and the backend, then retry.',
+} as const;
+
+export class TutorClientError extends Error {
+  constructor(readonly code: keyof typeof errors) { super(errors[code]); this.name = 'TutorClientError'; }
+}
+
 /** Check computed facts and their request identity before presenting them as facts. */
 export function validTutorFacts(v: unknown, request: SimulationRequest, selectedStep: number | null): v is CircuitFacts {
   if (!record(v) || v.source !== 'qiskit-trace' || v.bitOrder !== 'q[n-1]...q[0]' || v.samplingPerformed !== false
@@ -72,15 +93,16 @@ export async function askTutor(request: TutorRequest, signal: AbortSignal): Prom
     let body: unknown;
     try { body = JSON.parse(raw); } catch { /* A proxy failure can be plain text. */ }
     if (!response.ok) {
-      if (record(body) && record(body.error) && text(body.error.message, 1000)) throw new Error(body.error.message);
-      throw new Error(`AI Tutor unavailable (HTTP ${response.status}). Check the backend connection and retry.`);
+      const code = record(body) && record(body.error) ? body.error.code : null;
+      if (typeof code === 'string' && Object.hasOwn(errors, code)) throw new TutorClientError(code as keyof typeof errors);
+      throw new TutorClientError(response.status === 429 ? 'tutor_rate_limited' : 'provider_unavailable');
     }
-    if (!validResponse(body, request)) throw new Error('The tutor response failed validation. No answer or circuit change was accepted. Please retry.');
+    if (!validResponse(body, request)) throw new TutorClientError('invalid_provider_response');
     return body;
   } catch (cause) {
     if (signal.aborted) throw new DOMException('Tutor request cancelled.', 'AbortError');
-    if (timeout.aborted) throw new Error('The tutor timed out. Please retry.');
-    if (cause instanceof TypeError) throw new Error('AI Tutor unavailable. Check your connection and the backend, then retry.');
+    if (timeout.aborted) throw new TutorClientError('tutor_timeout');
+    if (cause instanceof TypeError) throw new TutorClientError('connection_failed');
     throw cause;
   }
 }
