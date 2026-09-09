@@ -22,6 +22,33 @@ test.afterAll(async () => {
   try { await done; } finally { clearTimeout(deadline); }
 });
 
+for (const width of [1440, 768, 390, 320]) test(`hero explains the product and offers clear keyboard entry at ${width}px`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const hero = page.locator('.home-hero');
+  const title = hero.getByRole('heading', { level: 1, name: 'Learn quantum computing by building it.', exact: true });
+  await expect(title).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  await expect(hero.getByText('QUANTUM LEARNING PLATFORM', { exact: true })).toBeVisible();
+  await expect(hero.locator('.home-intro')).toHaveText('Explore qubits, quantum gates, circuits and algorithms through interactive simulations and visual experiments.');
+  const tagline = hero.locator('.home-hero-tagline');
+  await expect(tagline).toHaveText('Big ideas. Small qubits. Your move.');
+  const primary = hero.getByRole('link', { name: 'Build your first circuit', exact: true });
+  await expect(primary).toHaveAttribute('href', '/lab?workspace=free');
+  expect((await primary.boundingBox())!.y + (await primary.boundingBox())!.height).toBeLessThan(900);
+  expect((await tagline.boundingBox())!.y).toBeGreaterThan((await primary.boundingBox())!.y);
+  expect(await title.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThan(40);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await primary.focus(); await page.keyboard.press('Tab');
+  const secondary = hero.getByRole('link', { name: 'See how learning works', exact: true });
+  await expect(secondary).toBeFocused(); await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#approach$/);
+  await expect(page.locator('#approach')).toBeInViewport();
+  await primary.focus(); await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Circuit Lab', exact: true })).toBeVisible();
+});
+
 for (const width of [1440, 390, 320]) test(`public homepage and auth are standalone and fit ${width}px`, async ({ page }, info) => {
   await page.setViewportSize({ width, height: 900 });
   await page.emulateMedia({ reducedMotion: 'reduce' });

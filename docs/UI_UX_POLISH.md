@@ -46,7 +46,7 @@ Cool editorial learning studio: charcoal typography, off-white canvas, pale blue
 | Accessible accent text/focus | `#6543B5` |
 | Lavender wash | `#EEE8FB` |
 
-Typography: local Avenir Next/Avenir with system sans fallback, no external font dependency; monospace for code and basis states. Public hero scales 49–102px; editorial headings 33–68px; body hierarchy 13–16px, with smaller supporting metadata. Radii 10/20/28px plus pills. Shared spacing uses 4/8/12/16/24/32/48px; public sections use larger responsive rhythm. Mobile form inputs use 16px to avoid iOS zoom.
+Typography: local Avenir Next/Avenir with system sans fallback, no external font dependency; monospace for code and basis states. Public hero scales 42–82px after the hero-clarity refinement below; editorial headings 33–68px; body hierarchy 13–16px, with smaller supporting metadata. Radii 10/20/28px plus pills. Shared spacing uses 4/8/12/16/24/32/48px; public sections use larger responsive rhythm. Mobile form inputs use 16px to avoid iOS zoom.
 
 ## Implementation and verification log
 
@@ -149,3 +149,14 @@ Paths below are relative to the repository; no backend, migration, policy or env
 - Visual checks used installed Chromium on this machine. No Safari/Firefox, physical-device, assistive-technology or full GPU benchmark claim. Keyboard, focus, touch-friendly controls and reduced-motion paths were exercised where documented.
 - No deployment or push performed; branch target must be confirmed before publishing. Main is untouched. Review artifacts and test/build outputs remain ignored or under `/tmp`.
 - Temporary production-preview process on 5175 was stopped after verification. The existing development preview on 5173 and backend on 8000 were left running.
+
+## Focused follow-up: homepage hero clarity
+
+- Started from clean committed state `6767625` on `feat/ui-polish-sih-2026`. This follow-up changes only the homepage hero's presentation plus its tests and this record. No other page, palette token, motion implementation, quantum visual, API, backend, authentication or Supabase behavior changed.
+- Category label: **QUANTUM LEARNING PLATFORM**. Primary headline: **Learn quantum computing by building it.** Supporting copy explicitly names qubits, gates, circuits, algorithms, interactive simulations and visual experiments.
+- Primary action: **Build your first circuit**, retaining the existing free-Lab destination. Secondary action: **See how learning works**, retaining the existing approach-section anchor. Guest reassurance sits directly below the actions.
+- **Big ideas. Small qubits. Your move.** remains as a quieter brand signature beneath a subtle separator. Information order is category → learning promise → concrete capabilities → action → brand personality. The existing font, lavender emphasis, membrane and real Bell experiment remain intact.
+- Adjusted hero-only type sizing/line breaks, copy measure and spacing. Mobile CTAs stack, with a larger primary touch target; the headline, supporting copy and primary action are visible without scrolling at the reviewed phone sizes. No claim of a conducted five-second user study.
+- Actual running-app captures checked at 1440, 1280, 1024, 768, 390 and 320px: no document overflow, page exceptions or console errors. Desktop, tablet, 390px and 320px screenshots visually inspected. Final captures: `/tmp/qlp-hero-clarity-final-1440.png`, `/tmp/qlp-hero-clarity-final-390.png`, `/tmp/qlp-hero-clarity-final-320.png`.
+- Verification for this follow-up: `npm run build` (including TypeScript) passed; `npm run test:e2e -- public.spec.ts` — **10/10 passed in 21.5s**. New tests verify hierarchy, retained tagline, keyboard focus order, section navigation and Lab entry at four widths. Existing real Bell trace/error handling, standalone auth layouts and membrane idle/offscreen/reduced-motion checks also passed. The entire 227-test suite was not rerun for this copy/layout-only follow-up.
+- Changed files: `frontend/src/public/Home.tsx`, `frontend/src/public/public.css`, `frontend/e2e/public.spec.ts`, `docs/UI_UX_POLISH.md`.

@@ -66,7 +66,14 @@ export default function Home() {
     <header className="public-nav"><Brand /><nav aria-label="Public navigation"><a href="#approach">The approach</a><Link href="/learn">Learn</Link><Link href="/algorithms">Explore</Link></nav><div className="public-nav-actions"><Link className="public-login" href={auth.session ? '/account' : '/login'}>{auth.session ? 'Account' : 'Log in'}</Link><ActionLink href="/dashboard" secondary>Open workspace</ActionLink></div></header>
     <main id="main">
       <section className="home-hero" ref={heroEntrance}>
-        <div className="home-hero-copy"><p className="public-eyebrow"><span className="tiny-orbit" /> A LITTLE CURIOSITY. A QUANTUM LEAP.</p><h1>Big ideas.<br />Small qubits.<br /><span>Your move.</span></h1><p className="home-intro">Quantum computing clicks when you can play with it. Build a circuit, follow the state, and turn an abstract idea into an “aha.”</p><div className="home-hero-actions"><ActionLink href="/lab?workspace=free">Start building</ActionLink><a className="home-how" href="#approach"><span>↓</span> See how it works</a></div><p className="home-guest-note">Start curious. Stay as a guest. Save when you’re ready.</p></div>
+        <div className="home-hero-copy">
+          <p className="public-eyebrow"><span className="tiny-orbit" aria-hidden="true" /> QUANTUM LEARNING PLATFORM</p>
+          <h1>Learn quantum<br />computing<br /><span>by building it.</span></h1>
+          <p className="home-intro">Explore qubits, quantum gates, circuits and algorithms through interactive simulations and visual experiments.</p>
+          <div className="home-hero-actions"><ActionLink href="/lab?workspace=free">Build your first circuit</ActionLink><a className="home-how" href="#approach"><span aria-hidden="true">↓</span> See how learning works</a></div>
+          <p className="home-guest-note">No quantum background needed. Start as a guest.</p>
+          <p className="home-hero-tagline">Big ideas. Small qubits. <span>Your move.</span></p>
+        </div>
         <BellExperiment />
       </section>
       <div className="home-principles"><span>BUILT FOR UNDERSTANDING</span><p>Real simulation</p><i /><p>Visible quantum states</p><i /><p>Learning through experiments</p></div>
