@@ -20,6 +20,10 @@ from app.services.qiskit_simulator import SimulationExecutionError
 
 logger = logging.getLogger(__name__)
 
+SAVED_CIRCUIT_SELECT = (
+    "id,user_id,title,description,circuit_data,version,created_at,updated_at"
+)
+
 
 def failure(status, code, message):
     return JSONResponse(status_code=status, content={"error": {"code": code, "message": message}},
@@ -100,12 +104,28 @@ async def update_profile(body: ProfileUpdate, request: Request, user: Identity =
 
 @router.get("/circuits", response_model=list[SavedCircuit])
 async def circuits(request: Request, offset: int = Query(default=0, ge=0, le=100), user: Identity = Depends(identity)):
-    return await request.app.state.accounts.read("saved_circuits", user, params={"order": "updated_at.desc,id.asc", "limit": 20, "offset": offset})
+    return await request.app.state.accounts.read(
+        "saved_circuits",
+        user,
+        params={
+            "select": SAVED_CIRCUIT_SELECT,
+            "order": "updated_at.desc,id.asc",
+            "limit": 20,
+            "offset": offset,
+        },
+    )
 
 
 @router.get("/circuits/{record_id}", response_model=SavedCircuit)
 async def circuit(record_id: UUID, request: Request, user: Identity = Depends(identity)):
-    rows = await request.app.state.accounts.read("saved_circuits", user, params={"id": f"eq.{record_id}"})
+    rows = await request.app.state.accounts.read(
+        "saved_circuits",
+        user,
+        params={
+            "select": SAVED_CIRCUIT_SELECT,
+            "id": f"eq.{record_id}",
+        },
+    )
     if not rows:
         raise AccountFailure(404, "record_not_found", "Saved circuit not found in this account.")
     return rows[0]
@@ -125,7 +145,11 @@ async def save_circuit(body: CircuitCreate, request: Request, user: Identity = D
 async def update_circuit(record_id: UUID, body: CircuitUpdate, request: Request, user: Identity = Depends(identity)):
     await circuit(record_id, request, user)
     rows = await request.app.state.accounts.mutate("PATCH", "saved_circuits", user,
-        params={"id": f"eq.{record_id}", "version": f"eq.{body.version}"},
+        params={
+            "select": SAVED_CIRCUIT_SELECT,
+            "id": f"eq.{record_id}",
+            "version": f"eq.{body.version}",
+        },
         body={"title": body.title, "description": body.description,
               "circuit_data": body.circuit_data.model_dump(mode="json", by_alias=True)})
     if not rows:
